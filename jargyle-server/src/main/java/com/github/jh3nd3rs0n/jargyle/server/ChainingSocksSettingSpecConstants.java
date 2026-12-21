@@ -20,7 +20,6 @@ public final class ChainingSocksSettingSpecConstants {
     private static final SettingSpecs SETTING_SPECS = new SettingSpecs();
 
     @NameValuePairValueSpecDoc(
-            defaultValue = "1.2.840.113554.1.2.2",
             description = "The object ID for the GSS-API authentication "
                     + "mechanism to the other SOCKS server",
             name = "chaining.socks.gssapiauthmethod.mechanismOid",

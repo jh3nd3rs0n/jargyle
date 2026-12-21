@@ -12,13 +12,51 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
 
+/**
+ * Performs further SOCKS5 method negotiation of the SOCKS5 GSS-API
+ * authentication method.
+ */
 final class GssapiAuthMethodSubNegotiator
         extends MethodSubNegotiator {
 
+    /**
+     * Constructs a {@code GssapiAuthMethodSubNegotiator}.
+     */
     public GssapiAuthMethodSubNegotiator() {
         super(Method.GSSAPI);
     }
 
+    /**
+     * Calls {@code org.ietf.jgss.GSSContext.dispose()} on the provided
+     * {@code GSSContext} if not {@code null}.
+     *
+     * @param context the provided {@code GSSContext} (can be {@code null})
+     * @throws MethodSubNegotiationException if an error occurs when calling
+     *                                       {@code org.ietf.jgss.GSSContext.dispose()}
+     *                                       on the provided
+     *                                       {@code GSSContext} if not
+     *                                       {@code null}
+     */
+    private void disposeContextIfAny(
+            final GSSContext context) throws MethodSubNegotiationException {
+        if (context != null) {
+            try {
+                context.dispose();
+            } catch (GSSException e) {
+                throw new MethodSubNegotiationException(this.getMethod(), e);
+            }
+        }
+    }
+
+    /**
+     * Establishes the provided {@code GSSContext} through the provided
+     * {@code Socket} to the client.
+     *
+     * @param socket  the provided {@code Socket} to the client
+     * @param context the provided {@code GSSContext} to be established
+     * @throws IOException  if an I/O error occurs
+     * @throws GSSException if a GSS-API error occurs
+     */
     private void establishContext(
             final Socket socket, final GSSContext context)
             throws IOException, GSSException {
@@ -48,6 +86,18 @@ final class GssapiAuthMethodSubNegotiator
         }
     }
 
+    /**
+     * Returns the negotiated GSS-API authentication method protection level
+     * from the provided {@code Socket} to the client using the provided
+     * {@code GSSContext} and the provided {@code Configuration}.
+     *
+     * @param socket        the provided {@code Socket} to the client
+     * @param context       the provided {@code GSSContext}
+     * @param configuration the provided {@code Configuration}
+     * @return the negotiated GSS-API authentication method protection level
+     * @throws IOException  if an I/O error occurs
+     * @throws GSSException if a GSS-API error occurs
+     */
     private ProtectionLevel negotiateProtectionLevel(
             final Socket socket,
             final GSSContext context,
@@ -87,17 +137,15 @@ final class GssapiAuthMethodSubNegotiator
         outStream.write(ProtectionLevelNegotiationMessage.newInstance(
                 Token.newInstance(token)).toByteArray());
         outStream.flush();
-        if (socket.isClosed()) {
-            throw new MethodSubNegotiationException(
-                    this.getMethod(),
-                    String.format(
-                            "client %s closed due to client finding "
-                                    + "choice of protection level unacceptable",
-                            socket));
-        }
         return protectionLevelChoice;
     }
 
+    /**
+     * Returns a new {@code GSSContext}.
+     *
+     * @return a new {@code GSSContext}
+     * @throws GSSException if a GSS-API error occurs
+     */
     private GSSContext newContext() throws GSSException {
         GSSManager manager = GSSManager.getInstance();
         return manager.createContext((GSSCredential) null);
@@ -108,34 +156,20 @@ final class GssapiAuthMethodSubNegotiator
             final Socket socket,
             final Configuration configuration) throws IOException {
         GSSContext context = null;
-        ProtectionLevel protectionLevelChoice = null;
-        String user = null;
+        ProtectionLevel protectionLevelChoice;
+        String user;
         try {
             context = this.newContext();
             this.establishContext(socket, context);
             protectionLevelChoice = this.negotiateProtectionLevel(
                     socket, context, configuration);
             user = context.getSrcName().toString();
-        } catch (IOException e) {
-            if (context != null) {
-                try {
-                    context.dispose();
-                } catch (GSSException ex) {
-                    throw new MethodSubNegotiationException(
-                            this.getMethod(), ex);
-                }
-            }
+        } catch (MethodSubNegotiationException e) {
+            this.disposeContextIfAny(context);
             throw e;
-        } catch (GSSException e) {
-            if (context != null) {
-                try {
-                    context.dispose();
-                } catch (GSSException ex) {
-                    throw new MethodSubNegotiationException(
-                            this.getMethod(), ex);
-                }
-            }
-            throw new MethodSubNegotiationException(this.getMethod(), e);
+        } catch (Throwable t) {
+            this.disposeContextIfAny(context);
+            throw new MethodSubNegotiationException(this.getMethod(), t);
         }
         MessageProp msgProp = protectionLevelChoice.newMessageProp(
                 Socks5ValueDerivationHelper.getSocks5GssapiAuthMethodSuggestedIntegFrom(

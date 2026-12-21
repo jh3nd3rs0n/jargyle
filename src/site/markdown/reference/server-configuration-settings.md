@@ -84,7 +84,7 @@
 
 <table>
 <tr><th>Name</th><th>Value Type</th><th>Description</th></tr>
-<tr><td><a href="#chaining-socks-gssapiauthmethod-mechanismoid"><code>chaining.socks.gssapiauthmethod.mechanismOid</code></a></td><td>Oid</td><td>The object ID for the GSS-API authentication mechanism to the other SOCKS server<br/><b>Default Value:</b> <code>1.2.840.113554.1.2.2</code></td></tr>
+<tr><td><a href="#chaining-socks-gssapiauthmethod-mechanismoid"><code>chaining.socks.gssapiauthmethod.mechanismOid</code></a></td><td>Oid</td><td>The object ID for the GSS-API authentication mechanism to the other SOCKS server</td></tr>
 <tr><td><a href="#chaining-socks-gssapiauthmethod-necreferenceimpl"><code>chaining.socks.gssapiauthmethod.necReferenceImpl</code></a></td><td>Boolean</td><td>The boolean value to indicate if the exchange of the GSS-API protection level negotiation must be unprotected should the other SOCKS server use the NEC reference implementation<br/><b>Default Value:</b> <code>false</code></td></tr>
 <tr><td><a href="#chaining-socks-gssapiauthmethod-protectionlevels"><code>chaining.socks.gssapiauthmethod.protectionLevels</code></a></td><td>Comma Separated Values</td><td>The comma separated list of acceptable protection levels after GSS-API authentication with the other SOCKS server (The first is preferred. The remaining are acceptable if the server does not accept the first.)<br/><b>Default Value:</b> <code>REQUIRED_INTEG_AND_CONF,REQUIRED_INTEG,NONE</code></td></tr>
 <tr><td><a href="#chaining-socks-gssapiauthmethod-servicename"><code>chaining.socks.gssapiauthmethod.serviceName</code></a></td><td>String</td><td>The GSS-API service name for the other SOCKS server</td></tr>
@@ -393,8 +393,6 @@
 **Description:** The object ID for the GSS-API authentication mechanism to the other SOCKS server
 
 **Value Type:** [Oid](value-types.md#oid)
-
-**Default Value:** `1.2.840.113554.1.2.2`
 
 <a id="chaining-socks-gssapiauthmethod-necreferenceimpl"></a>
 ### chaining.socks.gssapiauthmethod.necReferenceImpl

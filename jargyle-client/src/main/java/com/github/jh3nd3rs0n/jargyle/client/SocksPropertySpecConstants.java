@@ -29,10 +29,9 @@ public final class SocksPropertySpecConstants {
      * {@code PropertySpec} constant for
      * {@code socksClient.socks.gssapiauthmethod.mechanismOid}: the {@code Oid}
      * for the object ID for the GSS-API authentication mechanism to the
-     * SOCKS server (default value is {@code 1.2.840.113554.1.2.2}).
+     * SOCKS server.
      */
     @NameValuePairValueSpecDoc(
-            defaultValue = "1.2.840.113554.1.2.2",
             description = "The object ID for the GSS-API authentication "
                     + "mechanism to the SOCKS server",
             name = "socksClient.socks.gssapiauthmethod.mechanismOid",
@@ -42,7 +41,7 @@ public final class SocksPropertySpecConstants {
     public static final PropertySpec<Oid> SOCKS_GSSAPIAUTHMETHOD_MECHANISM_OID =
             PROPERTY_SPECS.addThenGet(new OidPropertySpec(
                     "socksClient.socks.gssapiauthmethod.mechanismOid",
-                    "1.2.840.113554.1.2.2"));
+                    null));
 
     /**
      * {@code PropertySpec} constant for

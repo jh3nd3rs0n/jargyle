@@ -140,6 +140,7 @@ public class GssObjectITHelper {
 
         @Override
         protected void doWork() throws IOException {
+            GSSException gssContextDisposeException = null;
             try {
                 this.gssContext = newEstablishedServerGSSContext(
                         this.getClientSocket());
@@ -151,9 +152,12 @@ public class GssObjectITHelper {
                     try {
                         this.gssContext.dispose();
                     } catch (GSSException e) {
-                        throw new IOException(e);
+                        gssContextDisposeException = e;
                     }
                 }
+            }
+            if (gssContextDisposeException != null) {
+                throw new IOException(gssContextDisposeException);
             }
         }
     }

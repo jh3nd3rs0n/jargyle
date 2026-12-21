@@ -16,11 +16,10 @@ Here’s why:
 
 -   **Testing**: Comprehensive unit and integration tests are still under 
     development. This means that while Jargyle is functional, it is not yet 
-    fully tested for all use cases and edge cases.
+    fully tested for all use cases.
 
 -   **Documentation**: The Javadocs and reference documentation are 
-    incomplete. The user guide provides basic usage examples, but some 
-    advanced features may lack detailed explanations.
+    incomplete.
 
 **Warning**: Breaking changes may occur as Jargyle evolves. However, any 
 existing documentation will be updated to reflect these changes.

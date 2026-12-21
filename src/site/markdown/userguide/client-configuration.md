@@ -920,11 +920,16 @@ runtime.
 ### Accessing the SOCKS Server Using GSS-API Authentication
 
 To access the SOCKS server using GSS-API authentication, you will need to have 
-the property `socksClient.socks5.methods` to have `GSSAPI` included. You 
-will also need to specify Java system properties to use a security mechanism 
-that implements the GSS-API (for example, Kerberos is a security mechanism that 
-implements the GSS-API) and you will also need to specify the GSS-API service 
-name for the SOCKS5 server.
+the property `socksClient.socks5.methods` to have `GSSAPI` included. 
+
+You will also need to specify the following:
+
+-   Java system properties to use a security mechanism that implements the 
+    GSS-API
+-   The property `socksClient.socks5.gssapiauthmethod.mechanismOid` for the 
+    object ID for the security mechanism that implements the GSS-API 
+-   The property `socksClient.socks5.gssapiauthmethod.serviceName` for the 
+    GSS-API service name for the SOCKS5 server.
 
 The following is a sufficient example of using the Kerberos security mechanism:
 
@@ -956,6 +961,9 @@ public class ClientApp {
         System.setProperty(
             "socksClient.socksServerUri", "socks5://jargyle.net:1234");
         System.setProperty("socksClient.socks5.methods", "GSSAPI");
+        System.setProperty(
+            "socksClient.socks5.gssapiauthmethod.mechanismOid",
+            "1.2.840.113554.1.2.2");
         System.setProperty(
             "socksClient.socks5.gssapiauthmethod.serviceName",
             "rcmd/jargyle.net");
@@ -1013,6 +1021,9 @@ Kerberos Key Distribution Center (KDC) for authentication.
 
 In `krb5.conf`, a KDC is defined as running at `jargyle.net` on port `12345` 
 with its realm as `JARGYLE.NET`.
+
+The property `socksClient.socks5.gssapiauthmethod.mechanismOid` with the value 
+`1.2.840.113554.1.2.2` is the object ID for the Kerberos security mechanism.
 
 The property `socksClient.socks5.gssapiauthmethod.serviceName` with the value 
 `rcmd/jargyle.net` is the GSS-API service name (or the Kerberos service 
@@ -1261,6 +1272,9 @@ public class ClientApp {
             .newSocksClient(Properties.of(
                  Property.newInstanceFromParsedValue(
                      "socksClient.socks5.methods", "GSSAPI"),
+                 Property.newInstanceFromParsedValue(
+                     "socksClient.socks5.gssapiauthmethod.mechanismOid",
+                     "1.2.840.113554.1.2.2"),
                  Property.newInstanceFromParsedValue(
                      "socksClient.socks5.gssapiauthmethod.serviceName",
                      "rcmd/alpha-alpha.net")));

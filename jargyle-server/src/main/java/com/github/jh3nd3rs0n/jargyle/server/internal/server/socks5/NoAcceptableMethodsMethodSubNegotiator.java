@@ -7,9 +7,16 @@ import com.github.jh3nd3rs0n.jargyle.server.Configuration;
 import java.io.IOException;
 import java.net.Socket;
 
+/**
+ * Performs no further SOCKS5 method negotiation
+ * (a {@code MethodSubNegotiationException} is thrown).
+ */
 final class NoAcceptableMethodsMethodSubNegotiator
         extends MethodSubNegotiator {
 
+    /**
+     * Constructs a {@code NoAcceptableMethodsMethodSubNegotiator}.
+     */
     public NoAcceptableMethodsMethodSubNegotiator() {
         super(Method.NO_ACCEPTABLE_METHODS);
     }

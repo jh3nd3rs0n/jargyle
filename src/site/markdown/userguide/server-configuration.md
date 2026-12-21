@@ -3470,10 +3470,15 @@ prompt from the command line option
 
 To chain to the other SOCKS server using GSS-API authentication, you will need 
 to have the setting `chaining.socks5.methods` to have `GSSAPI` included. 
-You will also need to specify Java system properties to use a security 
-mechanism that implements the GSS-API (for example, Kerberos is a security 
-mechanism that implements the GSS-API) and you will also need to specify the 
-GSS-API service name for the other SOCKS5 server.
+
+You will also need to specify the following:
+
+-   Java system properties to use a security mechanism that implements the
+    GSS-API
+-   The setting `chaining.socks5.gssapiauthmethod.mechanismOid` for the
+    object ID for the security mechanism that implements the GSS-API
+-   The setting `chaining.socks5.gssapiauthmethod.serviceName` for the
+    GSS-API service name for the SOCKS5 server.
 
 The following are sufficient examples of using the Kerberos security mechanism:
 
@@ -3484,6 +3489,7 @@ export JARGYLE_OPTS="-Djavax.security.auth.useSubjectCredsOnly=false -Djava.secu
 jargyle start-server \
     --setting=chaining.socksServerUri=socks5://alpha-alpha.net:11111 \
     --setting=chaining.socks5.methods=GSSAPI \
+    --setting=chaining.socks5.gssapiauthmethod.mechanismOid=1.2.840.113554.1.2.2 \
     --setting=chaining.socks5.gssapiauthmethod.serviceName=rcmd/alpha-alpha.net 
 ```
 
@@ -3506,6 +3512,10 @@ export JARGYLE_OPTS="-Djavax.security.auth.useSubjectCredsOnly=false -Djava.secu
             <socks5.methods>
                 <socks5.method>GSSAPI</socks5.method>
             </socks5.methods>
+        </setting>
+        <setting>
+            <name>chaining.socks5.gssapiauthmethod.mechanismOid</name>
+            <value>1.2.840.113554.1.2.2</value>
         </setting>
         <setting>
             <name>chaining.socks5.gssapiauthmethod.serviceName</name>
@@ -3540,6 +3550,9 @@ public class ServerApp {
                 "socks5://alpha-alpha.net:11111"),
             Setting.newInstanceWithParsedValue(
                 "chaining.socks5.methods", "GSSAPI"),
+            Setting.newInstanceWithParsedValue(
+                "chaining.socks5.gssapiauthmethod.mechanismOid",
+                "1.2.840.113554.1.2.2"),
             Setting.newInstanceWithParsedValue(
                 "chaining.socks5.gssapiauthmethod.serviceName",
                 "rcmd/alpha-alpha.net")
@@ -3597,6 +3610,9 @@ Kerberos Key Distribution Center (KDC) for authentication.
 
 In `krb5.conf`, a KDC is defined as running at `alpha-alpha.net` on port 
 `12345` with its realm as `ALPHA-ALPHA.NET`.
+
+The setting `chaining.socks5.gssapiauthmethod.mechanismOid` with the value 
+`1.2.840.113554.1.2.2` is the object ID for the Kerberos security mechanism.
 
 The setting `chaining.socks5.gssapiauthmethod.serviceName` with the value 
 `rcmd/alpha-alpha.net` is the GSS-API service name (or the Kerberos service 
@@ -3937,6 +3953,7 @@ Command line example:
 jargyle start-server \
     --setting=chaining.socksServerUri=socks5://alpha-alpha.net:11111 \
     --setting=chaining.socks5.methods=GSSAPI \
+    --setting=chaining.socks5.gssapiauthmethod.mechanismOid=1.2.840.113554.1.2.2 \    
     --setting=chaining.socks5.gssapiauthmethod.serviceName=rcmd/alpha-alpha.net \
     --setting=chaining.socksServerUri=socks5://beta-alpha.net:22221 \
     --setting=chaining.ssl.enabled=true \
@@ -3963,6 +3980,10 @@ Server configuration file example:
             <socks5.methods>
                 <socks5.method>GSSAPI</socks5.method>
             </socks5.methods>
+        </setting>
+        <setting>
+            <name>chaining.socks5.gssapiauthmethod.mechanismOid</name>
+            <value>1.2.840.113554.1.2.2</value>
         </setting>
         <setting>
             <name>chaining.socks5.gssapiauthmethod.serviceName</name>
@@ -4028,6 +4049,9 @@ public class ServerApp {
                 "socks5://alpha-alpha.net:11111"),
             Setting.newInstanceWithParsedValue(
                 "chaining.socks5.methods", "GSSAPI"),
+            Setting.newInstanceWithParsedValue(
+                "chaining.socks5.gssapiauthmethod.mechanismOid",
+                "1.2.840.113554.1.2.2"),
             Setting.newInstanceWithParsedValue(
                 "chaining.socks5.gssapiauthmethod.serviceName",
                 "rcmd/alpha-alpha.net"),

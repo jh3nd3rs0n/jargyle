@@ -295,7 +295,7 @@ SETTINGS:
   CHAINING SOCKS SETTINGS:
 
     chaining.socks.gssapiauthmethod.mechanismOid=OID
-        The object ID for the GSS-API authentication mechanism to the other SOCKS server (default value is 1.2.840.113554.1.2.2)
+        The object ID for the GSS-API authentication mechanism to the other SOCKS server
 
     chaining.socks.gssapiauthmethod.necReferenceImpl=true|false
         The boolean value to indicate if the exchange of the GSS-API protection level negotiation must be unprotected should the other SOCKS server use the NEC reference implementation (default value is false)

@@ -17,9 +17,16 @@ import java.io.OutputStream;
 import java.net.Socket;
 import java.util.Arrays;
 
+/**
+ * Performs further SOCKS5 method negotiation of the SOCKS5 username/password
+ * authentication method.
+ */
 final class UsernamePasswordAuthMethodSubNegotiator
         extends MethodSubNegotiator {
 
+    /**
+     * Constructs a {@code UsernamePasswordAuthMethodSubNegotiator}.
+     */
     public UsernamePasswordAuthMethodSubNegotiator() {
         super(Method.USERNAME_PASSWORD);
     }
@@ -28,13 +35,13 @@ final class UsernamePasswordAuthMethodSubNegotiator
     public MethodSubNegotiationResults subNegotiate(
             final Socket socket,
             final Configuration configuration) throws IOException {
-        String username = null;
+        String username;
         char[] password = null;
         try {
             InputStream inputStream = socket.getInputStream();
             OutputStream outputStream = socket.getOutputStream();
             Request request = Request.newInstanceFrom(inputStream);
-            Response response = null;
+            Response response;
             username = request.getUsername();
             password = request.getPassword();
             UserRepository userRepository =
@@ -67,6 +74,10 @@ final class UsernamePasswordAuthMethodSubNegotiator
             response = Response.newInstance(Response.STATUS_SUCCESS);
             outputStream.write(response.toByteArray());
             outputStream.flush();
+        } catch (MethodSubNegotiationException e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new MethodSubNegotiationException(this.getMethod(), t);
         } finally {
             if (password != null) {
                 Arrays.fill(password, '\0');

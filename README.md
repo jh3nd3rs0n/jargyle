@@ -179,9 +179,9 @@ These commands are to be executed at the top directory of Jargyle.
     -   `1080`: This port is used by the SOCKS servers created during testing. 
         Ensure no other SOCKS server is running on this port.
     
-    -   `8000` and `9000`: These ports are used by Kerberos Key Distribution 
-        Center (KDC) instances for testing GSS-API/Kerberos functionality. 
-        These are needed for running tests that involve GSS-API 
+    -   `8000`, `8100`, `8200`, `9000`: These ports are used by Kerberos Key 
+        Distribution Center (KDC) instances for testing GSS-API/Kerberos 
+        functionality. These are needed for running tests that involve GSS-API 
         authentication.
     
 ## License

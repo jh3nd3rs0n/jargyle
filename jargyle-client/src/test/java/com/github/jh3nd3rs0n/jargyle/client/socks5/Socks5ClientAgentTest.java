@@ -52,16 +52,14 @@ public class Socks5ClientAgentTest {
     }
 
     @Test
-    public void testGetGssapiAuthMethodMechanismOid01() throws GSSException {
+    public void testGetGssapiAuthMethodMechanismOid01() {
         Properties properties = Properties.of();
         SocksClient socksClient = SocksServerUriScheme.SOCKS5
                 .newSocksServerUri("127.0.0.1")
                 .newSocksClient(properties);
         Socks5ClientAgent socks5ClientAgent = new Socks5ClientAgent(
                 (Socks5Client) socksClient);
-        Assert.assertEquals(
-                new Oid("1.2.840.113554.1.2.2"),
-                socks5ClientAgent.getGssapiAuthMethodMechanismOid());
+        Assert.assertNull(socks5ClientAgent.getGssapiAuthMethodMechanismOid());
     }
 
     @Test

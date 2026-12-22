@@ -18,14 +18,11 @@ import java.util.concurrent.TimeUnit;
 
 public class GssSocketIT {
 
-    private static int[] toIntBytes(final byte[] bytes) {
-        int[] intBytes = new int[bytes.length];
-        int i = -1;
-        for (byte b : bytes) {
-            intBytes[++i] = b & 0xff;
-        }
-        return Arrays.copyOf(intBytes, i + 1);
-    }
+    @Rule
+    public Timeout globalTimeout = Timeout.builder()
+            .withTimeout(60, TimeUnit.SECONDS)
+            .withLookingForStuckThread(true)
+            .build();
 
     private static String echo(
             final String string,
@@ -66,6 +63,16 @@ public class GssSocketIT {
         return returningStringHolder.get();
     }
 
+    @BeforeClass
+    public static void setUpBeforeClass() throws IOException {
+        GssEnvironment.setUpBeforeClass(GssSocketIT.class);
+    }
+
+    @AfterClass
+    public static void tearDownAfterClass() throws IOException {
+        GssEnvironment.tearDownAfterClass(GssSocketIT.class);
+    }
+
     private static int testGetInputStreamAvailable(
             final String string,
             final MessageProp messageProp) throws GSSException, IOException {
@@ -99,9 +106,9 @@ public class GssSocketIT {
                 }));
         return availableHolder.get();
     }
-    
+
     private static int testGetInputStreamRead(
-            final String string, 
+            final String string,
             final MessageProp messageProp) throws GSSException, IOException {
         byte[] stringBytes = string.getBytes(StandardCharsets.UTF_8);
         int stringBytesLength = stringBytes.length;
@@ -147,7 +154,7 @@ public class GssSocketIT {
         Holder<Integer> bytesLengthHolder = new Holder<>();
         bytesLengthHolder.set(bytesLength);
         Holder<int[]> returningIntBytesHolder = new Holder<>();
-        returningIntBytesHolder.set(new int[] { });
+        returningIntBytesHolder.set(new int[]{});
         GssObjectITHelper.testClientAndServerGssObjects(
                 ((socket, gssContext) -> {
                     try (GssSocket gssSocket = new GssSocket(
@@ -181,32 +188,13 @@ public class GssSocketIT {
         return returningIntBytesHolder.get();
     }
 
-    @BeforeClass
-    public static void setUpBeforeClass() throws IOException {
-        GssEnvironment.setUpBeforeClass(GssSocketIT.class);
-    }
-
-    @AfterClass
-    public static void tearDownAfterClass() throws IOException {
-        GssEnvironment.tearDownAfterClass(GssSocketIT.class);
-    }
-
-    @Rule
-    public Timeout globalTimeout = Timeout.builder()
-            .withTimeout(60, TimeUnit.SECONDS)
-            .withLookingForStuckThread(true)
-            .build();
-
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetChannelForUnsupportedOperationException() throws GSSException, IOException {
-        GssObjectITHelper.testClientAndServerGssObjects(
-                ((socket, gssContext) -> {
-                    try (GssSocket gssSocket = new GssSocket(
-                            socket, gssContext, new MessageProp(0, false))) {
-                        gssSocket.getChannel();
-                    }
-                }),
-                ((socket, gssContext) -> {}));
+    private static int[] toIntBytes(final byte[] bytes) {
+        int[] intBytes = new int[bytes.length];
+        int i = -1;
+        for (byte b : bytes) {
+            intBytes[++i] = b & 0xff;
+        }
+        return Arrays.copyOf(intBytes, i + 1);
     }
 
     @Test
@@ -524,6 +512,19 @@ public class GssSocketIT {
         Assert.assertEquals(string, returningString);
     }
 
+    @Test(expected = UnsupportedOperationException.class)
+    public void testGetChannelForUnsupportedOperationException() throws GSSException, IOException {
+        GssObjectITHelper.testClientAndServerGssObjects(
+                ((socket, gssContext) -> {
+                    try (GssSocket gssSocket = new GssSocket(
+                            socket, gssContext, new MessageProp(0, false))) {
+                        gssSocket.getChannel();
+                    }
+                }),
+                ((socket, gssContext) -> {
+                }));
+    }
+
     @Test(expected = SocketException.class)
     public void testGetInputStreamAvailableForSocketException() throws GSSException, IOException {
         MessageProp messageProp = new MessageProp(0, false);
@@ -791,7 +792,68 @@ public class GssSocketIT {
         int available = testGetInputStreamAvailable(string, new MessageProp(1, true));
         Assert.assertEquals(0, available);
     }
-    
+
+    @Test(expected = IndexOutOfBoundsException.class)
+    public void testGetInputStreamReadByteArrayIntIntForIndexOutOfBoundsException01() throws GSSException, IOException {
+        GssObjectITHelper.testClientAndServerGssObjects(
+                ((socket, gssContext) -> {
+                    try (GssSocket gssSocket = new GssSocket(
+                            socket, gssContext, new MessageProp(0, false))) {
+                        InputStream in = gssSocket.getInputStream();
+                        byte[] b = new byte[3];
+                        in.read(b, -1, b.length);
+                    }
+                }),
+                ((socket, gssContext) -> {
+                }));
+    }
+
+    @Test(expected = IndexOutOfBoundsException.class)
+    public void testGetInputStreamReadByteArrayIntIntForIndexOutOfBoundsException02() throws GSSException, IOException {
+        GssObjectITHelper.testClientAndServerGssObjects(
+                ((socket, gssContext) -> {
+                    try (GssSocket gssSocket = new GssSocket(
+                            socket, gssContext, new MessageProp(0, false))) {
+                        InputStream in = gssSocket.getInputStream();
+                        byte[] b = new byte[3];
+                        in.read(b, 0, -1);
+                    }
+                }),
+                ((socket, gssContext) -> {
+                }));
+    }
+
+    @Test(expected = IndexOutOfBoundsException.class)
+    public void testGetInputStreamReadByteArrayIntIntForIndexOutOfBoundsException03() throws GSSException, IOException {
+        GssObjectITHelper.testClientAndServerGssObjects(
+                ((socket, gssContext) -> {
+                    try (GssSocket gssSocket = new GssSocket(
+                            socket, gssContext, new MessageProp(0, false))) {
+                        InputStream in = gssSocket.getInputStream();
+                        byte[] b = new byte[3];
+                        in.read(b, 0, b.length + 1);
+                    }
+                }),
+                ((socket, gssContext) -> {
+                }));
+    }
+
+    @Test(expected = SocketException.class)
+    public void testGetInputStreamReadByteArrayIntIntForSocketException() throws GSSException, IOException {
+        GssObjectITHelper.testClientAndServerGssObjects(
+                ((socket, gssContext) -> {
+                    try (GssSocket gssSocket = new GssSocket(
+                            socket, gssContext, new MessageProp(0, false))) {
+                        InputStream in = gssSocket.getInputStream();
+                        in.close();
+                        byte[] b = new byte[3];
+                        in.read(b, 0, b.length);
+                    }
+                }),
+                ((socket, gssContext) -> {
+                }));
+    }
+
     @Test(expected = SocketException.class)
     public void testGetInputStreamReadForSocketException() throws GSSException, IOException {
         GssObjectITHelper.testClientAndServerGssObjects(
@@ -803,7 +865,8 @@ public class GssSocketIT {
                         in.read();
                     }
                 }),
-                ((socket, gssContext) -> {}));        
+                ((socket, gssContext) -> {
+                }));
     }
 
     @Test
@@ -1058,63 +1121,6 @@ public class GssSocketIT {
         Assert.assertEquals(string.getBytes(StandardCharsets.UTF_8)[0], b);
     }
 
-    @Test(expected = IndexOutOfBoundsException.class)
-    public void testGetInputStreamReadByteArrayIntIntForIndexOutOfBoundsException01() throws GSSException, IOException {
-        GssObjectITHelper.testClientAndServerGssObjects(
-                ((socket, gssContext) -> {
-                    try (GssSocket gssSocket = new GssSocket(
-                            socket, gssContext, new MessageProp(0, false))) {
-                        InputStream in = gssSocket.getInputStream();
-                        byte[] b = new byte[3];
-                        in.read(b, -1, b.length);
-                    }
-                }),
-                ((socket, gssContext) -> {}));
-    }
-
-    @Test(expected = IndexOutOfBoundsException.class)
-    public void testGetInputStreamReadByteArrayIntIntForIndexOutOfBoundsException02() throws GSSException, IOException {
-        GssObjectITHelper.testClientAndServerGssObjects(
-                ((socket, gssContext) -> {
-                    try (GssSocket gssSocket = new GssSocket(
-                            socket, gssContext, new MessageProp(0, false))) {
-                        InputStream in = gssSocket.getInputStream();
-                        byte[] b = new byte[3];
-                        in.read(b, 0, -1);
-                    }
-                }),
-                ((socket, gssContext) -> {}));
-    }
-
-    @Test(expected = IndexOutOfBoundsException.class)
-    public void testGetInputStreamReadByteArrayIntIntForIndexOutOfBoundsException03() throws GSSException, IOException {
-        GssObjectITHelper.testClientAndServerGssObjects(
-                ((socket, gssContext) -> {
-                    try (GssSocket gssSocket = new GssSocket(
-                            socket, gssContext, new MessageProp(0, false))) {
-                        InputStream in = gssSocket.getInputStream();
-                        byte[] b = new byte[3];
-                        in.read(b, 0, b.length + 1);
-                    }
-                }),
-                ((socket, gssContext) -> {}));
-    }
-
-    @Test(expected = SocketException.class)
-    public void testGetInputStreamReadByteArrayIntIntForSocketException() throws GSSException, IOException {
-        GssObjectITHelper.testClientAndServerGssObjects(
-                ((socket, gssContext) -> {
-                    try (GssSocket gssSocket = new GssSocket(
-                            socket, gssContext, new MessageProp(0, false))) {
-                        InputStream in = gssSocket.getInputStream();
-                        in.close();
-                        byte[] b = new byte[3];
-                        in.read(b, 0, b.length);
-                    }
-                }),
-                ((socket, gssContext) -> {}));
-    }
-
     @Test(expected = SocketException.class)
     public void testGetOutputStreamFlushForSocketException() throws GSSException, IOException {
         GssObjectITHelper.testClientAndServerGssObjects(
@@ -1126,7 +1132,69 @@ public class GssSocketIT {
                         out.flush();
                     }
                 }),
-                ((socket, gssContext) -> {}));
+                ((socket, gssContext) -> {
+                }));
+    }
+
+    @Test(expected = IndexOutOfBoundsException.class)
+    public void testGetOutputStreamWriteByteArrayIntIntForIndexOutOfBoundsException01() throws GSSException, IOException {
+        byte[] b = new byte[]{(byte) 0x01, (byte) 0x02, (byte) 0x03};
+        GssObjectITHelper.testClientAndServerGssObjects(
+                ((socket, gssContext) -> {
+                    try (GssSocket gssSocket = new GssSocket(
+                            socket, gssContext, new MessageProp(0, false))) {
+                        OutputStream out = gssSocket.getOutputStream();
+                        out.write(b, -1, b.length);
+                    }
+                }),
+                ((socket, gssContext) -> {
+                }));
+    }
+
+    @Test(expected = IndexOutOfBoundsException.class)
+    public void testGetOutputStreamWriteByteArrayIntIntForIndexOutOfBoundsException02() throws GSSException, IOException {
+        byte[] b = new byte[]{(byte) 0x01, (byte) 0x02, (byte) 0x03};
+        GssObjectITHelper.testClientAndServerGssObjects(
+                ((socket, gssContext) -> {
+                    try (GssSocket gssSocket = new GssSocket(
+                            socket, gssContext, new MessageProp(0, false))) {
+                        OutputStream out = gssSocket.getOutputStream();
+                        out.write(b, 0, -1);
+                    }
+                }),
+                ((socket, gssContext) -> {
+                }));
+    }
+
+    @Test(expected = IndexOutOfBoundsException.class)
+    public void testGetOutputStreamWriteByteArrayIntIntForIndexOutOfBoundsException03() throws GSSException, IOException {
+        byte[] b = new byte[]{(byte) 0x01, (byte) 0x02, (byte) 0x03};
+        GssObjectITHelper.testClientAndServerGssObjects(
+                ((socket, gssContext) -> {
+                    try (GssSocket gssSocket = new GssSocket(
+                            socket, gssContext, new MessageProp(0, false))) {
+                        OutputStream out = gssSocket.getOutputStream();
+                        out.write(b, 0, b.length + 1);
+                    }
+                }),
+                ((socket, gssContext) -> {
+                }));
+    }
+
+    @Test(expected = SocketException.class)
+    public void testGetOutputStreamWriteByteArrayIntIntForSocketException() throws GSSException, IOException {
+        byte[] b = new byte[]{(byte) 0x01, (byte) 0x02, (byte) 0x03};
+        GssObjectITHelper.testClientAndServerGssObjects(
+                ((socket, gssContext) -> {
+                    try (GssSocket gssSocket = new GssSocket(
+                            socket, gssContext, new MessageProp(0, false))) {
+                        OutputStream out = gssSocket.getOutputStream();
+                        out.close();
+                        out.write(b, 0, b.length);
+                    }
+                }),
+                ((socket, gssContext) -> {
+                }));
     }
 
     @Test(expected = SocketException.class)
@@ -1140,13 +1208,14 @@ public class GssSocketIT {
                         out.write(0);
                     }
                 }),
-                ((socket, gssContext) -> {}));
+                ((socket, gssContext) -> {
+                }));
     }
 
     @Test
     public void testGetOutputStreamWriteIntWithMessageProp0False00() throws GSSException, IOException {
-        int[] stringIntBytes = new int[] { -1, 0, 256, 19, 81, -26, 1020 };
-        int[] expectedReturningIntBytes = new int[] { 0, 19, 81 };
+        int[] stringIntBytes = new int[]{-1, 0, 256, 19, 81, -26, 1020};
+        int[] expectedReturningIntBytes = new int[]{0, 19, 81};
         int[] returningIntBytes = testGetOutputStreamWriteInt(
                 stringIntBytes, new MessageProp(0, false));
         Assert.assertArrayEquals(expectedReturningIntBytes, returningIntBytes);
@@ -1235,8 +1304,8 @@ public class GssSocketIT {
 
     @Test
     public void testGetOutputStreamWriteIntWithMessageProp0True00() throws GSSException, IOException {
-        int[] stringIntBytes = new int[] { -1, 0, 256, 19, 81, -26, 1020 };
-        int[] expectedReturningIntBytes = new int[] { 0, 19, 81 };
+        int[] stringIntBytes = new int[]{-1, 0, 256, 19, 81, -26, 1020};
+        int[] expectedReturningIntBytes = new int[]{0, 19, 81};
         int[] returningIntBytes = testGetOutputStreamWriteInt(
                 stringIntBytes, new MessageProp(0, true));
         Assert.assertArrayEquals(expectedReturningIntBytes, returningIntBytes);
@@ -1325,8 +1394,8 @@ public class GssSocketIT {
 
     @Test
     public void testGetOutputStreamWriteIntWithMessageProp1False00() throws GSSException, IOException {
-        int[] stringIntBytes = new int[] { -1, 0, 256, 19, 81, -26, 1020 };
-        int[] expectedReturningIntBytes = new int[] { 0, 19, 81 };
+        int[] stringIntBytes = new int[]{-1, 0, 256, 19, 81, -26, 1020};
+        int[] expectedReturningIntBytes = new int[]{0, 19, 81};
         int[] returningIntBytes = testGetOutputStreamWriteInt(
                 stringIntBytes, new MessageProp(1, false));
         Assert.assertArrayEquals(expectedReturningIntBytes, returningIntBytes);
@@ -1415,8 +1484,8 @@ public class GssSocketIT {
 
     @Test
     public void testGetOutputStreamWriteIntWithMessageProp1True00() throws GSSException, IOException {
-        int[] stringIntBytes = new int[] { -1, 0, 256, 19, 81, -26, 1020 };
-        int[] expectedReturningIntBytes = new int[] { 0, 19, 81 };
+        int[] stringIntBytes = new int[]{-1, 0, 256, 19, 81, -26, 1020};
+        int[] expectedReturningIntBytes = new int[]{0, 19, 81};
         int[] returningIntBytes = testGetOutputStreamWriteInt(
                 stringIntBytes, new MessageProp(1, true));
         Assert.assertArrayEquals(expectedReturningIntBytes, returningIntBytes);
@@ -1501,63 +1570,6 @@ public class GssSocketIT {
         int[] returningIntBytes = testGetOutputStreamWriteInt(
                 stringIntBytes, new MessageProp(1, true));
         Assert.assertArrayEquals(stringIntBytes, returningIntBytes);
-    }
-
-    @Test(expected = SocketException.class)
-    public void testGetOutputStreamWriteByteArrayIntIntForSocketException() throws GSSException, IOException {
-        byte[] b = new byte[] { (byte) 0x01, (byte) 0x02, (byte) 0x03 };
-        GssObjectITHelper.testClientAndServerGssObjects(
-                ((socket, gssContext) -> {
-                    try (GssSocket gssSocket = new GssSocket(
-                            socket, gssContext, new MessageProp(0, false))) {
-                        OutputStream out = gssSocket.getOutputStream();
-                        out.close();
-                        out.write(b, 0, b.length);
-                    }
-                }),
-                ((socket, gssContext) -> {}));
-    }
-
-    @Test(expected = IndexOutOfBoundsException.class)
-    public void testGetOutputStreamWriteByteArrayIntIntForIndexOutOfBoundsException01() throws GSSException, IOException {
-        byte[] b = new byte[] { (byte) 0x01, (byte) 0x02, (byte) 0x03 };
-        GssObjectITHelper.testClientAndServerGssObjects(
-                ((socket, gssContext) -> {
-                    try (GssSocket gssSocket = new GssSocket(
-                            socket, gssContext, new MessageProp(0, false))) {
-                        OutputStream out = gssSocket.getOutputStream();
-                        out.write(b, -1, b.length);
-                    }
-                }),
-                ((socket, gssContext) -> {}));
-    }
-
-    @Test(expected = IndexOutOfBoundsException.class)
-    public void testGetOutputStreamWriteByteArrayIntIntForIndexOutOfBoundsException02() throws GSSException, IOException {
-        byte[] b = new byte[] { (byte) 0x01, (byte) 0x02, (byte) 0x03 };
-        GssObjectITHelper.testClientAndServerGssObjects(
-                ((socket, gssContext) -> {
-                    try (GssSocket gssSocket = new GssSocket(
-                            socket, gssContext, new MessageProp(0, false))) {
-                        OutputStream out = gssSocket.getOutputStream();
-                        out.write(b, 0, -1);
-                    }
-                }),
-                ((socket, gssContext) -> {}));
-    }
-
-    @Test(expected = IndexOutOfBoundsException.class)
-    public void testGetOutputStreamWriteByteArrayIntIntForIndexOutOfBoundsException03() throws GSSException, IOException {
-        byte[] b = new byte[] { (byte) 0x01, (byte) 0x02, (byte) 0x03 };
-        GssObjectITHelper.testClientAndServerGssObjects(
-                ((socket, gssContext) -> {
-                    try (GssSocket gssSocket = new GssSocket(
-                            socket, gssContext, new MessageProp(0, false))) {
-                        OutputStream out = gssSocket.getOutputStream();
-                        out.write(b, 0, b.length + 1);
-                    }
-                }),
-                ((socket, gssContext) -> {}));
     }
 
 }

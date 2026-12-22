@@ -23,6 +23,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.Socket;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.assertNotNull;
@@ -99,8 +101,8 @@ public class GssapiAuthMethodSubNegotiatorIT {
     }
 
     @Test
-    public void testSubNegotiateSocketSocks5ClientAgent01() throws IOException {
-        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
+    public void testSubNegotiateSocketSocks5ClientAgent01() throws IOException, ExecutionException, InterruptedException {
+        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = false;
         clientParams.protectionLevels = ProtectionLevels.of(
@@ -128,15 +130,15 @@ public class GssapiAuthMethodSubNegotiatorIT {
                             newSocks5ClientAgentUsingSocks5GssapiAuthMethod(
                                     socket,
                                     clientParams));
-                    methodEncapsulationHolder.set(methodEncapsulation);
+                    methodEncapsulationHolder.complete(methodEncapsulation);
                 },
                 new ServerGssapiAuthMethodSubNegotiationTester(serverParams));
         assertNotNull(methodEncapsulationHolder.get());
     }
 
     @Test
-    public void testSubNegotiateSocketSocks5ClientAgent02() throws IOException {
-        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
+    public void testSubNegotiateSocketSocks5ClientAgent02() throws IOException, ExecutionException, InterruptedException {
+        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = false;
         clientParams.protectionLevels = ProtectionLevels.of(
@@ -164,15 +166,15 @@ public class GssapiAuthMethodSubNegotiatorIT {
                             newSocks5ClientAgentUsingSocks5GssapiAuthMethod(
                                     socket,
                                     clientParams));
-                    methodEncapsulationHolder.set(methodEncapsulation);
+                    methodEncapsulationHolder.complete(methodEncapsulation);
                 },
                 new ServerGssapiAuthMethodSubNegotiationTester(serverParams));
         assertNotNull(methodEncapsulationHolder.get());
     }
 
     @Test
-    public void testSubNegotiateSocketSocks5ClientAgent03() throws IOException {
-        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
+    public void testSubNegotiateSocketSocks5ClientAgent03() throws IOException, ExecutionException, InterruptedException {
+        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = false;
         clientParams.protectionLevels = ProtectionLevels.of(
@@ -200,15 +202,15 @@ public class GssapiAuthMethodSubNegotiatorIT {
                             newSocks5ClientAgentUsingSocks5GssapiAuthMethod(
                                     socket,
                                     clientParams));
-                    methodEncapsulationHolder.set(methodEncapsulation);
+                    methodEncapsulationHolder.complete(methodEncapsulation);
                 },
                 new ServerGssapiAuthMethodSubNegotiationTester(serverParams));
         assertNotNull(methodEncapsulationHolder.get());
     }
 
     @Test
-    public void testSubNegotiateSocketSocks5ClientAgent04() throws IOException {
-        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
+    public void testSubNegotiateSocketSocks5ClientAgent04() throws IOException, ExecutionException, InterruptedException {
+        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = true;
         clientParams.protectionLevels = ProtectionLevels.of(
@@ -236,15 +238,15 @@ public class GssapiAuthMethodSubNegotiatorIT {
                             newSocks5ClientAgentUsingSocks5GssapiAuthMethod(
                                     socket,
                                     clientParams));
-                    methodEncapsulationHolder.set(methodEncapsulation);
+                    methodEncapsulationHolder.complete(methodEncapsulation);
                 },
                 new ServerGssapiAuthMethodSubNegotiationTester(serverParams));
         assertNotNull(methodEncapsulationHolder.get());
     }
 
     @Test
-    public void testSubNegotiateSocketSocks5ClientAgent05() throws IOException {
-        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
+    public void testSubNegotiateSocketSocks5ClientAgent05() throws IOException, ExecutionException, InterruptedException {
+        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = true;
         clientParams.protectionLevels = ProtectionLevels.of(
@@ -272,15 +274,15 @@ public class GssapiAuthMethodSubNegotiatorIT {
                             newSocks5ClientAgentUsingSocks5GssapiAuthMethod(
                                     socket,
                                     clientParams));
-                    methodEncapsulationHolder.set(methodEncapsulation);
+                    methodEncapsulationHolder.complete(methodEncapsulation);
                 },
                 new ServerGssapiAuthMethodSubNegotiationTester(serverParams));
         assertNotNull(methodEncapsulationHolder.get());
     }
 
     @Test
-    public void testSubNegotiateSocketSocks5ClientAgent06() throws IOException {
-        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
+    public void testSubNegotiateSocketSocks5ClientAgent06() throws IOException, ExecutionException, InterruptedException {
+        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = true;
         clientParams.protectionLevels = ProtectionLevels.of(
@@ -308,15 +310,15 @@ public class GssapiAuthMethodSubNegotiatorIT {
                             newSocks5ClientAgentUsingSocks5GssapiAuthMethod(
                                     socket,
                                     clientParams));
-                    methodEncapsulationHolder.set(methodEncapsulation);
+                    methodEncapsulationHolder.complete(methodEncapsulation);
                 },
                 new ServerGssapiAuthMethodSubNegotiationTester(serverParams));
         assertNotNull(methodEncapsulationHolder.get());
     }
 
     @Test(expected = MethodSubNegotiationException.class)
-    public void testSubNegotiateSocketSocks5ClientAgentForMethodSubNegotiationException01() throws IOException {
-        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
+    public void testSubNegotiateSocketSocks5ClientAgentForMethodSubNegotiationException01() throws IOException, ExecutionException, InterruptedException {
+        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = false;
         clientParams.protectionLevels = ProtectionLevels.of(
@@ -340,15 +342,15 @@ public class GssapiAuthMethodSubNegotiatorIT {
                             newSocks5ClientAgentUsingSocks5GssapiAuthMethod(
                                     socket,
                                     clientParams));
-                    methodEncapsulationHolder.set(methodEncapsulation);
+                    methodEncapsulationHolder.complete(methodEncapsulation);
                 },
                 new ServerGssapiAuthMethodSubNegotiationTester(serverParams));
         assertNotNull(methodEncapsulationHolder.get());
     }
 
     @Test(expected = MethodSubNegotiationException.class)
-    public void testSubNegotiateSocketSocks5ClientAgentForMethodSubNegotiationException02() throws IOException {
-        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
+    public void testSubNegotiateSocketSocks5ClientAgentForMethodSubNegotiationException02() throws IOException, ExecutionException, InterruptedException {
+        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = false;
         clientParams.protectionLevels = ProtectionLevels.of(
@@ -372,15 +374,15 @@ public class GssapiAuthMethodSubNegotiatorIT {
                             newSocks5ClientAgentUsingSocks5GssapiAuthMethod(
                                     socket,
                                     clientParams));
-                    methodEncapsulationHolder.set(methodEncapsulation);
+                    methodEncapsulationHolder.complete(methodEncapsulation);
                 },
                 new ServerGssapiAuthMethodSubNegotiationTester(serverParams));
         assertNotNull(methodEncapsulationHolder.get());
     }
 
     @Test(expected = MethodSubNegotiationException.class)
-    public void testSubNegotiateSocketSocks5ClientAgentForMethodSubNegotiationException03() throws IOException {
-        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
+    public void testSubNegotiateSocketSocks5ClientAgentForMethodSubNegotiationException03() throws IOException, ExecutionException, InterruptedException {
+        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = false;
         clientParams.protectionLevels = ProtectionLevels.of(
@@ -404,15 +406,15 @@ public class GssapiAuthMethodSubNegotiatorIT {
                             newSocks5ClientAgentUsingSocks5GssapiAuthMethod(
                                     socket,
                                     clientParams));
-                    methodEncapsulationHolder.set(methodEncapsulation);
+                    methodEncapsulationHolder.complete(methodEncapsulation);
                 },
                 new ServerGssapiAuthMethodSubNegotiationTester(serverParams));
         assertNotNull(methodEncapsulationHolder.get());
     }
 
     @Test(expected = MethodSubNegotiationException.class)
-    public void testSubNegotiateSocketSocks5ClientAgentForMethodSubNegotiationException04() throws IOException {
-        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
+    public void testSubNegotiateSocketSocks5ClientAgentForMethodSubNegotiationException04() throws IOException, ExecutionException, InterruptedException {
+        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = false;
         clientParams.protectionLevels = ProtectionLevels.of(
@@ -436,15 +438,15 @@ public class GssapiAuthMethodSubNegotiatorIT {
                             newSocks5ClientAgentUsingSocks5GssapiAuthMethod(
                                     socket,
                                     clientParams));
-                    methodEncapsulationHolder.set(methodEncapsulation);
+                    methodEncapsulationHolder.complete(methodEncapsulation);
                 },
                 new ServerGssapiAuthMethodSubNegotiationTester(serverParams));
         assertNotNull(methodEncapsulationHolder.get());
     }
 
     @Test(expected = MethodSubNegotiationException.class)
-    public void testSubNegotiateSocketSocks5ClientAgentForMethodSubNegotiationException05() throws IOException {
-        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
+    public void testSubNegotiateSocketSocks5ClientAgentForMethodSubNegotiationException05() throws IOException, ExecutionException, InterruptedException {
+        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = false;
         clientParams.protectionLevels = ProtectionLevels.of(
@@ -472,7 +474,7 @@ public class GssapiAuthMethodSubNegotiatorIT {
                             newSocks5ClientAgentUsingSocks5GssapiAuthMethod(
                                     socket,
                                     clientParams));
-                    methodEncapsulationHolder.set(methodEncapsulation);
+                    methodEncapsulationHolder.complete(methodEncapsulation);
                 },
                 (socket) -> {
                     GSSContext context = null;
@@ -496,7 +498,7 @@ public class GssapiAuthMethodSubNegotiatorIT {
                         outStream.write(AbortMessage.INSTANCE.toByteArray());
                         outStream.flush();
                     } catch (Throwable t) {
-                        throw new MethodSubNegotiationException(Method.GSSAPI, t);
+                        throw new IOException(t);
                     } finally {
                         if (context != null) {
                             try {
@@ -507,16 +509,15 @@ public class GssapiAuthMethodSubNegotiatorIT {
                         }
                     }
                     if (contextDisposeException != null) {
-                        throw new MethodSubNegotiationException(
-                                Method.GSSAPI, contextDisposeException);
+                        throw new IOException(contextDisposeException);
                     }
                 });
         assertNotNull(methodEncapsulationHolder.get());
     }
 
     @Test(expected = MethodSubNegotiationException.class)
-    public void testSubNegotiateSocketSocks5ClientAgentForMethodSubNegotiationException06() throws IOException {
-        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
+    public void testSubNegotiateSocketSocks5ClientAgentForMethodSubNegotiationException06() throws IOException, ExecutionException, InterruptedException {
+        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = false;
         clientParams.protectionLevels = ProtectionLevels.of(
@@ -544,7 +545,7 @@ public class GssapiAuthMethodSubNegotiatorIT {
                             newSocks5ClientAgentUsingSocks5GssapiAuthMethod(
                                     socket,
                                     clientParams));
-                    methodEncapsulationHolder.set(methodEncapsulation);
+                    methodEncapsulationHolder.complete(methodEncapsulation);
                 },
                 (socket) -> {
                     GSSContext context = null;
@@ -595,7 +596,7 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                 Token.newInstance(token)).toByteArray());
                         outStream.flush();
                     } catch (Throwable t) {
-                        throw new MethodSubNegotiationException(Method.GSSAPI, t);
+                        throw new IOException(t);
                     } finally {
                         if (context != null) {
                             try {
@@ -606,16 +607,15 @@ public class GssapiAuthMethodSubNegotiatorIT {
                         }
                     }
                     if (contextDisposeException != null) {
-                        throw new MethodSubNegotiationException(
-                                Method.GSSAPI, contextDisposeException);
+                        throw new IOException(contextDisposeException);
                     }
                 });
         assertNotNull(methodEncapsulationHolder.get());
     }
 
     @Test(expected = MethodSubNegotiationException.class)
-    public void testSubNegotiateSocketSocks5ClientAgentForMethodSubNegotiationException07() throws IOException {
-        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
+    public void testSubNegotiateSocketSocks5ClientAgentForMethodSubNegotiationException07() throws IOException, ExecutionException, InterruptedException {
+        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
         testClientServerGssapiAuthMethodSubNegotiation(
                 (socket) -> {
                     GssapiAuthMethodSubNegotiator gssapiAuthMethodSubNegotiator =
@@ -623,9 +623,9 @@ public class GssapiAuthMethodSubNegotiatorIT {
                     MethodEncapsulation methodEncapsulation = gssapiAuthMethodSubNegotiator.subNegotiate(
                             socket,
                             null);
-                    methodEncapsulationHolder.set(methodEncapsulation);
+                    methodEncapsulationHolder.complete(methodEncapsulation);
                 },
-                (socket) -> {});
+                Socket::shutdownOutput);
         assertNotNull(methodEncapsulationHolder.get());
     }
 
@@ -753,7 +753,7 @@ public class GssapiAuthMethodSubNegotiatorIT {
                         Token.newInstance(token)).toByteArray());
                 outStream.flush();
             } catch (Throwable t) {
-                throw new MethodSubNegotiationException(Method.GSSAPI, t);
+                throw new IOException(t);
             } finally {
                 if (context != null) {
                     try {
@@ -764,26 +764,8 @@ public class GssapiAuthMethodSubNegotiatorIT {
                 }
             }
             if (contextDisposeException != null) {
-                throw new MethodSubNegotiationException(
-                        Method.GSSAPI, contextDisposeException);
+                throw new IOException(contextDisposeException);
             }
-        }
-
-    }
-
-    private static final class Holder<T> {
-
-        private T object;
-
-        public Holder() {
-        }
-
-        public T get() {
-            return this.object;
-        }
-
-        public void set(final T obj) {
-            this.object = obj;
         }
 
     }

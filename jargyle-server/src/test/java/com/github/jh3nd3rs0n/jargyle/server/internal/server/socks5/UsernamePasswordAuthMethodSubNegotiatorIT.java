@@ -17,8 +17,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.Socket;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 import static org.junit.Assert.assertNotNull;
 
@@ -29,28 +30,6 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
             .withTimeout(60, TimeUnit.SECONDS)
             .withLookingForStuckThread(true)
             .build();
-
-    private static <T> T getLateNonNullFrom(final Holder<T> holder) throws TimeoutException {
-        final long iterationWait = 100;
-        final long timeout = 60000;
-        long startTime = System.currentTimeMillis();
-        long currentTime = System.currentTimeMillis();
-        do {
-            if (holder.get() != null) {
-                break;
-            }
-            try {
-                Thread.sleep(iterationWait);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-            currentTime = System.currentTimeMillis();
-        } while (currentTime - startTime < timeout);
-        if (currentTime - startTime >= timeout) {
-            throw new TimeoutException();
-        }
-        return holder.get();
-    }
 
     private static void testClientServerUsernamePasswordAuthMethodSubNegotiation(
             final UsernamePasswordAuthMethodSubNegotiationTester clientUsernamePasswordAuthMethodSubNegotiationTester,
@@ -79,8 +58,8 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
     }
 
     @Test
-    public void testSubNegotiateSocketConfiguration01() throws IOException, TimeoutException {
-        Holder<MethodSubNegotiationResults> methodSubNegotiationResultsHolder = new Holder<>();
+    public void testSubNegotiateSocketConfiguration01() throws IOException, ExecutionException, InterruptedException {
+        CompletableFuture<MethodSubNegotiationResults> methodSubNegotiationResultsHolder = new CompletableFuture<>();
         UsernamePasswordAuthMethodSubNegotiationParams clientParams = new UsernamePasswordAuthMethodSubNegotiationParams(
                 "Aladdin", "opensesame".toCharArray());
         UsernamePasswordAuthMethodSubNegotiationParams serverParams = new UsernamePasswordAuthMethodSubNegotiationParams(
@@ -99,14 +78,14 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
                             new UsernamePasswordAuthMethodSubNegotiator();
                     MethodSubNegotiationResults methodSubNegotiationResults = usernamePasswordAuthMethodSubNegotiator.subNegotiate(
                             socket, configuration);
-                    methodSubNegotiationResultsHolder.set(methodSubNegotiationResults);
+                    methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
                 }));
-        assertNotNull(getLateNonNullFrom(methodSubNegotiationResultsHolder));
+        assertNotNull(methodSubNegotiationResultsHolder.get());
     }
 
     @Test(expected = MethodSubNegotiationException.class)
-    public void testSubNegotiateSocketConfigurationForMethodSubNegotiationException01() throws IOException, TimeoutException {
-        Holder<MethodSubNegotiationException> methodSubNegotiationExceptionHolder = new Holder<>();
+    public void testSubNegotiateSocketConfigurationForMethodSubNegotiationException01() throws IOException, ExecutionException, InterruptedException {
+        CompletableFuture<MethodSubNegotiationException> methodSubNegotiationExceptionHolder = new CompletableFuture<>();
         UsernamePasswordAuthMethodSubNegotiationParams clientParams = new UsernamePasswordAuthMethodSubNegotiationParams(
                 "Jafar", "opensesame".toCharArray());
         UsernamePasswordAuthMethodSubNegotiationParams serverParams = new UsernamePasswordAuthMethodSubNegotiationParams(
@@ -127,15 +106,15 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
                         usernamePasswordAuthMethodSubNegotiator.subNegotiate(
                                 socket, configuration);
                     } catch (MethodSubNegotiationException e) {
-                        methodSubNegotiationExceptionHolder.set(e);
+                        methodSubNegotiationExceptionHolder.complete(e);
                     }
                 }));
-        throw getLateNonNullFrom(methodSubNegotiationExceptionHolder);
+        throw methodSubNegotiationExceptionHolder.get();
     }
 
     @Test(expected = MethodSubNegotiationException.class)
-    public void testSubNegotiateSocketConfigurationForMethodSubNegotiationException02() throws IOException, TimeoutException {
-        Holder<MethodSubNegotiationException> methodSubNegotiationExceptionHolder = new Holder<>();
+    public void testSubNegotiateSocketConfigurationForMethodSubNegotiationException02() throws IOException, ExecutionException, InterruptedException {
+        CompletableFuture<MethodSubNegotiationException> methodSubNegotiationExceptionHolder = new CompletableFuture<>();
         UsernamePasswordAuthMethodSubNegotiationParams clientParams = new UsernamePasswordAuthMethodSubNegotiationParams(
                 "Aladdin", "opensezme".toCharArray());
         UsernamePasswordAuthMethodSubNegotiationParams serverParams = new UsernamePasswordAuthMethodSubNegotiationParams(
@@ -156,26 +135,19 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
                         usernamePasswordAuthMethodSubNegotiator.subNegotiate(
                                 socket, configuration);
                     } catch (MethodSubNegotiationException e) {
-                        methodSubNegotiationExceptionHolder.set(e);
+                        methodSubNegotiationExceptionHolder.complete(e);
                     }
                 }));
-        throw getLateNonNullFrom(methodSubNegotiationExceptionHolder);
+        throw methodSubNegotiationExceptionHolder.get();
     }
 
     @Test(expected = MethodSubNegotiationException.class)
-    public void testSubNegotiateSocketConfigurationForMethodSubNegotiationException03() throws IOException, TimeoutException {
-        Holder<MethodSubNegotiationException> methodSubNegotiationExceptionHolder = new Holder<>();
+    public void testSubNegotiateSocketConfigurationForMethodSubNegotiationException03() throws IOException, ExecutionException, InterruptedException {
+        CompletableFuture<MethodSubNegotiationException> methodSubNegotiationExceptionHolder = new CompletableFuture<>();
         UsernamePasswordAuthMethodSubNegotiationParams serverParams = new UsernamePasswordAuthMethodSubNegotiationParams(
                 "Aladdin", "opensesame".toCharArray());
         testClientServerUsernamePasswordAuthMethodSubNegotiation(
-                (socket -> {
-                    try {
-                        OutputStream outStream = socket.getOutputStream();
-                        outStream.write(new byte[]{});
-                        outStream.flush();
-                    } catch (Throwable ignored) {
-                    }
-                }),
+                (Socket::shutdownOutput),
                 (socket -> {
                     Configuration configuration = Configuration.newUnmodifiableInstance(Settings.of(
                             Socks5SettingSpecConstants.SOCKS5_USERPASSAUTHMETHOD_USER_REPOSITORY.newSetting(
@@ -190,10 +162,10 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
                         usernamePasswordAuthMethodSubNegotiator.subNegotiate(
                                 socket, configuration);
                     } catch (MethodSubNegotiationException e) {
-                        methodSubNegotiationExceptionHolder.set(e);
+                        methodSubNegotiationExceptionHolder.complete(e);
                     }
                 }));
-        throw getLateNonNullFrom(methodSubNegotiationExceptionHolder);
+        throw methodSubNegotiationExceptionHolder.get();
     }
 
     @FunctionalInterface
@@ -216,16 +188,14 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
         @Override
         public void testUsernamePasswordAuthMethodSubNegotiation(
                 final Socket socket) throws IOException {
-            try {
-                InputStream inStream = socket.getInputStream();
-                OutputStream outStream = socket.getOutputStream();
-                outStream.write(Request.newInstance(
-                        this.usernamePasswordAuthMethodSubNegotiationParams.username,
-                        this.usernamePasswordAuthMethodSubNegotiationParams.password).toByteArray());
-                outStream.flush();
-                Response.newInstanceFrom(inStream);
-            } catch (Throwable ignored) {
-            }
+            InputStream inStream = socket.getInputStream();
+            OutputStream outStream = socket.getOutputStream();
+            outStream.write(Request.newInstance(
+                    this.usernamePasswordAuthMethodSubNegotiationParams.username,
+                    this.usernamePasswordAuthMethodSubNegotiationParams.password).toByteArray());
+            outStream.flush();
+            Response.newInstanceFrom(inStream);
+            socket.shutdownOutput();
         }
 
     }
@@ -275,23 +245,6 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
             return new UsernamePasswordAuthMethodSubNegotiationServerWorker(
                     clientSocket,
                     this.serverUsernamePasswordAuthMethodSubNegotiationTester);
-        }
-
-    }
-
-    private static final class Holder<T> {
-
-        private T object;
-
-        public Holder() {
-        }
-
-        public T get() {
-            return this.object;
-        }
-
-        public void set(final T obj) {
-            this.object = obj;
         }
 
     }

@@ -21,6 +21,11 @@ public class GssDatagramSocketIT {
 
     private static final int RECEIVE_BUFFER_SIZE =
             DatagramServer.RECEIVE_BUFFER_SIZE;
+    @Rule
+    public Timeout globalTimeout = Timeout.builder()
+            .withTimeout(60, TimeUnit.SECONDS)
+            .withLookingForStuckThread(true)
+            .build();
 
     private static String echo(
             final String string,
@@ -93,27 +98,6 @@ public class GssDatagramSocketIT {
         GssEnvironment.tearDownAfterClass(GssDatagramSocketIT.class);
     }
 
-    @Rule
-    public Timeout globalTimeout = Timeout.builder()
-            .withTimeout(60, TimeUnit.SECONDS)
-            .withLookingForStuckThread(true)
-            .build();
-
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetChannelForUnsupportedOperationException() throws GSSException, IOException {
-        GssObjectITHelper.testClientAndServerGssObjects(
-                (socket, gssContext) -> {
-                    try (GssDatagramSocket gssDatagramSocket =
-                                 new GssDatagramSocket(
-                                         new DatagramSocket(null),
-                            gssContext,
-                            new MessageProp(0, false))) {
-                        gssDatagramSocket.getChannel();
-                    }
-                },
-                ((socket, gssContext) -> {}));
-    }
-
     @Test
     public void testEcho01() throws GSSException, IOException {
         String string = StringConstants.STRING_01;
@@ -184,6 +168,34 @@ public class GssDatagramSocketIT {
         Assert.assertEquals(string, returningString);
     }
 
+    @Test(expected = IOException.class)
+    public void testEchoWithMessageProp0FalseForIOException06() throws GSSException, IOException {
+        String string = StringConstants.STRING_06;
+        String returningString = echo(string, new MessageProp(0, false));
+        Assert.assertEquals(string, returningString);
+    }
+
+    @Test(expected = IOException.class)
+    public void testEchoWithMessageProp0FalseForIOException07() throws GSSException, IOException {
+        String string = StringConstants.STRING_07;
+        String returningString = echo(string, new MessageProp(0, false));
+        Assert.assertEquals(string, returningString);
+    }
+
+    @Test(expected = IOException.class)
+    public void testEchoWithMessageProp0FalseForIOException08() throws GSSException, IOException {
+        String string = StringConstants.STRING_08;
+        String returningString = echo(string, new MessageProp(0, false));
+        Assert.assertEquals(string, returningString);
+    }
+
+    @Test(expected = IOException.class)
+    public void testEchoWithMessageProp0FalseForIOException09() throws GSSException, IOException {
+        String string = StringConstants.STRING_09;
+        String returningString = echo(string, new MessageProp(0, false));
+        Assert.assertEquals(string, returningString);
+    }
+
     @Test
     public void testEchoWithMessageProp0True01() throws GSSException, IOException {
         String string = StringConstants.STRING_01;
@@ -215,6 +227,34 @@ public class GssDatagramSocketIT {
     @Test
     public void testEchoWithMessageProp0True05() throws GSSException, IOException {
         String string = StringConstants.STRING_05;
+        String returningString = echo(string, new MessageProp(0, true));
+        Assert.assertEquals(string, returningString);
+    }
+
+    @Test(expected = IOException.class)
+    public void testEchoWithMessageProp0TrueForIOException06() throws GSSException, IOException {
+        String string = StringConstants.STRING_06;
+        String returningString = echo(string, new MessageProp(0, true));
+        Assert.assertEquals(string, returningString);
+    }
+
+    @Test(expected = IOException.class)
+    public void testEchoWithMessageProp0TrueForIOException07() throws GSSException, IOException {
+        String string = StringConstants.STRING_07;
+        String returningString = echo(string, new MessageProp(0, true));
+        Assert.assertEquals(string, returningString);
+    }
+
+    @Test(expected = IOException.class)
+    public void testEchoWithMessageProp0TrueForIOException08() throws GSSException, IOException {
+        String string = StringConstants.STRING_08;
+        String returningString = echo(string, new MessageProp(0, true));
+        Assert.assertEquals(string, returningString);
+    }
+
+    @Test(expected = IOException.class)
+    public void testEchoWithMessageProp0TrueForIOException09() throws GSSException, IOException {
+        String string = StringConstants.STRING_09;
         String returningString = echo(string, new MessageProp(0, true));
         Assert.assertEquals(string, returningString);
     }
@@ -254,6 +294,34 @@ public class GssDatagramSocketIT {
         Assert.assertEquals(string, returningString);
     }
 
+    @Test(expected = IOException.class)
+    public void testEchoWithMessageProp1FalseForIOException06() throws GSSException, IOException {
+        String string = StringConstants.STRING_06;
+        String returningString = echo(string, new MessageProp(1, false));
+        Assert.assertEquals(string, returningString);
+    }
+
+    @Test(expected = IOException.class)
+    public void testEchoWithMessageProp1FalseForIOException07() throws GSSException, IOException {
+        String string = StringConstants.STRING_07;
+        String returningString = echo(string, new MessageProp(1, false));
+        Assert.assertEquals(string, returningString);
+    }
+
+    @Test(expected = IOException.class)
+    public void testEchoWithMessageProp1FalseForIOException08() throws GSSException, IOException {
+        String string = StringConstants.STRING_08;
+        String returningString = echo(string, new MessageProp(1, false));
+        Assert.assertEquals(string, returningString);
+    }
+
+    @Test(expected = IOException.class)
+    public void testEchoWithMessageProp1FalseForIOException09() throws GSSException, IOException {
+        String string = StringConstants.STRING_09;
+        String returningString = echo(string, new MessageProp(1, false));
+        Assert.assertEquals(string, returningString);
+    }
+
     @Test
     public void testEchoWithMessageProp1True01() throws GSSException, IOException {
         String string = StringConstants.STRING_01;
@@ -288,90 +356,6 @@ public class GssDatagramSocketIT {
         String returningString = echo(string, new MessageProp(1, true));
         Assert.assertEquals(string, returningString);
     }
-    
-    @Test(expected = IOException.class)
-    public void testEchoWithMessageProp0FalseForIOException06() throws GSSException, IOException {
-        String string = StringConstants.STRING_06;
-        String returningString = echo(string, new MessageProp(0, false));
-        Assert.assertEquals(string, returningString);
-    }
-
-    @Test(expected = IOException.class)
-    public void testEchoWithMessageProp0FalseForIOException07() throws GSSException, IOException {
-        String string = StringConstants.STRING_07;
-        String returningString = echo(string, new MessageProp(0, false));
-        Assert.assertEquals(string, returningString);
-    }
-
-    @Test(expected = IOException.class)
-    public void testEchoWithMessageProp0FalseForIOException08() throws GSSException, IOException {
-        String string = StringConstants.STRING_08;
-        String returningString = echo(string, new MessageProp(0, false));
-        Assert.assertEquals(string, returningString);
-    }
-
-    @Test(expected = IOException.class)
-    public void testEchoWithMessageProp0FalseForIOException09() throws GSSException, IOException {
-        String string = StringConstants.STRING_09;
-        String returningString = echo(string, new MessageProp(0, false));
-        Assert.assertEquals(string, returningString);
-    }
-
-    @Test(expected = IOException.class)
-    public void testEchoWithMessageProp0TrueForIOException06() throws GSSException, IOException {
-        String string = StringConstants.STRING_06;
-        String returningString = echo(string, new MessageProp(0, true));
-        Assert.assertEquals(string, returningString);
-    }
-
-    @Test(expected = IOException.class)
-    public void testEchoWithMessageProp0TrueForIOException07() throws GSSException, IOException {
-        String string = StringConstants.STRING_07;
-        String returningString = echo(string, new MessageProp(0, true));
-        Assert.assertEquals(string, returningString);
-    }
-
-    @Test(expected = IOException.class)
-    public void testEchoWithMessageProp0TrueForIOException08() throws GSSException, IOException {
-        String string = StringConstants.STRING_08;
-        String returningString = echo(string, new MessageProp(0, true));
-        Assert.assertEquals(string, returningString);
-    }
-
-    @Test(expected = IOException.class)
-    public void testEchoWithMessageProp0TrueForIOException09() throws GSSException, IOException {
-        String string = StringConstants.STRING_09;
-        String returningString = echo(string, new MessageProp(0, true));
-        Assert.assertEquals(string, returningString);
-    }
-
-    @Test(expected = IOException.class)
-    public void testEchoWithMessageProp1FalseForIOException06() throws GSSException, IOException {
-        String string = StringConstants.STRING_06;
-        String returningString = echo(string, new MessageProp(1, false));
-        Assert.assertEquals(string, returningString);
-    }
-
-    @Test(expected = IOException.class)
-    public void testEchoWithMessageProp1FalseForIOException07() throws GSSException, IOException {
-        String string = StringConstants.STRING_07;
-        String returningString = echo(string, new MessageProp(1, false));
-        Assert.assertEquals(string, returningString);
-    }
-
-    @Test(expected = IOException.class)
-    public void testEchoWithMessageProp1FalseForIOException08() throws GSSException, IOException {
-        String string = StringConstants.STRING_08;
-        String returningString = echo(string, new MessageProp(1, false));
-        Assert.assertEquals(string, returningString);
-    }
-
-    @Test(expected = IOException.class)
-    public void testEchoWithMessageProp1FalseForIOException09() throws GSSException, IOException {
-        String string = StringConstants.STRING_09;
-        String returningString = echo(string, new MessageProp(1, false));
-        Assert.assertEquals(string, returningString);
-    }
 
     @Test(expected = IOException.class)
     public void testEchoWithMessageProp1TrueForIOException06() throws GSSException, IOException {
@@ -399,6 +383,22 @@ public class GssDatagramSocketIT {
         String string = StringConstants.STRING_09;
         String returningString = echo(string, new MessageProp(1, true));
         Assert.assertEquals(string, returningString);
+    }
+
+    @Test(expected = UnsupportedOperationException.class)
+    public void testGetChannelForUnsupportedOperationException() throws GSSException, IOException {
+        GssObjectITHelper.testClientAndServerGssObjects(
+                (socket, gssContext) -> {
+                    try (GssDatagramSocket gssDatagramSocket =
+                                 new GssDatagramSocket(
+                                         new DatagramSocket(null),
+                                         gssContext,
+                                         new MessageProp(0, false))) {
+                        gssDatagramSocket.getChannel();
+                    }
+                },
+                ((socket, gssContext) -> {
+                }));
     }
 
 }

@@ -13,6 +13,12 @@ import java.util.concurrent.TimeUnit;
 
 public class GssapiAuthMethodEncapsulationIT {
 
+    @Rule
+    public Timeout globalTimeout = Timeout.builder()
+            .withTimeout(60, TimeUnit.SECONDS)
+            .withLookingForStuckThread(true)
+            .build();
+
     @BeforeClass
     public static void setUpBeforeClass() throws IOException {
         GssEnvironment.setUpBeforeClass(GssapiAuthMethodEncapsulationIT.class);
@@ -22,13 +28,6 @@ public class GssapiAuthMethodEncapsulationIT {
     public static void tearDownAfterClass() throws IOException {
         GssEnvironment.tearDownAfterClass(GssapiAuthMethodEncapsulationIT.class);
     }
-
-    @Rule
-    public Timeout globalTimeout = Timeout.builder()
-            .withTimeout(60, TimeUnit.SECONDS)
-            .withLookingForStuckThread(true)
-            .build();
-
 
     @Test
     public void testGetDatagramSocketDatagramSocket() throws IOException, GSSException {
@@ -43,7 +42,8 @@ public class GssapiAuthMethodEncapsulationIT {
                 Assert.assertNotEquals(
                         datagramSocket1.getClass(), datagramSocket2.getClass());
             }
-        }, ((socket, gssContext) -> {}));
+        }, ((socket, gssContext) -> {
+        }));
     }
 
     @Test
@@ -55,7 +55,8 @@ public class GssapiAuthMethodEncapsulationIT {
             try (Socket sock = gssapiAuthMethodEncapsulation.getSocket()) {
                 Assert.assertNotEquals(Socket.class, sock.getClass());
             }
-        }, ((socket, gssContext) -> {}));
+        }, ((socket, gssContext) -> {
+        }));
     }
 
 }

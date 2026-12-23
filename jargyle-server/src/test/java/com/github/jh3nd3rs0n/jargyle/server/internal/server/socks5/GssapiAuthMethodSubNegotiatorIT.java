@@ -9,6 +9,7 @@ import com.github.jh3nd3rs0n.jargyle.server.GssEnvironment;
 import com.github.jh3nd3rs0n.jargyle.server.Settings;
 import com.github.jh3nd3rs0n.jargyle.server.Socks5SettingSpecConstants;
 import com.github.jh3nd3rs0n.jargyle.test.help.net.Server;
+import com.github.jh3nd3rs0n.jargyle.test.help.thread.ThreadHelper;
 import org.ietf.jgss.*;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -24,6 +25,7 @@ import java.net.Socket;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import static org.junit.Assert.assertNotNull;
 
@@ -76,6 +78,7 @@ public class GssapiAuthMethodSubNegotiatorIT {
             socket = new Socket(serverInetAddress, serverPort);
             clientGssapiAuthMethodSubNegotiationTester.testGssapiAuthMethodSubNegotiation(
                     socket);
+            ThreadHelper.interruptibleSleepForThreeSeconds();
         } finally {
             if (socket != null) {
                 socket.close();
@@ -87,7 +90,7 @@ public class GssapiAuthMethodSubNegotiatorIT {
     }
 
     @Test
-    public void testSubNegotiateSocketConfiguration01() throws IOException, ExecutionException, InterruptedException {
+    public void testSubNegotiateSocketConfiguration01() throws IOException, ExecutionException, InterruptedException, TimeoutException {
         CompletableFuture<MethodSubNegotiationResults> methodSubNegotiationResultsHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = false;
@@ -118,11 +121,11 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                     newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
                 }));
-        assertNotNull(methodSubNegotiationResultsHolder.get());
+        assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS));
     }
 
     @Test
-    public void testSubNegotiateSocketConfiguration02() throws IOException, ExecutionException, InterruptedException {
+    public void testSubNegotiateSocketConfiguration02() throws IOException, ExecutionException, InterruptedException, TimeoutException {
         CompletableFuture<MethodSubNegotiationResults> methodSubNegotiationResultsHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = false;
@@ -153,11 +156,11 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                     newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
                 }));
-        assertNotNull(methodSubNegotiationResultsHolder.get());
+        assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS));
     }
 
     @Test
-    public void testSubNegotiateSocketConfiguration03() throws IOException, ExecutionException, InterruptedException {
+    public void testSubNegotiateSocketConfiguration03() throws IOException, ExecutionException, InterruptedException, TimeoutException {
         CompletableFuture<MethodSubNegotiationResults> methodSubNegotiationResultsHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = false;
@@ -188,11 +191,11 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                     newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
                 }));
-        assertNotNull(methodSubNegotiationResultsHolder.get());
+        assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS));
     }
 
     @Test
-    public void testSubNegotiateSocketConfiguration04() throws IOException, ExecutionException, InterruptedException {
+    public void testSubNegotiateSocketConfiguration04() throws IOException, ExecutionException, InterruptedException, TimeoutException {
         CompletableFuture<MethodSubNegotiationResults> methodSubNegotiationResultsHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = false;
@@ -222,11 +225,11 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                     newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
                 }));
-        assertNotNull(methodSubNegotiationResultsHolder.get());
+        assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS));
     }
 
     @Test
-    public void testSubNegotiateSocketConfiguration05() throws IOException, ExecutionException, InterruptedException {
+    public void testSubNegotiateSocketConfiguration05() throws IOException, ExecutionException, InterruptedException, TimeoutException {
         CompletableFuture<MethodSubNegotiationResults> methodSubNegotiationResultsHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = true;
@@ -257,11 +260,11 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                     newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
                 }));
-        assertNotNull(methodSubNegotiationResultsHolder.get());
+        assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS));
     }
 
     @Test
-    public void testSubNegotiateSocketConfiguration06() throws IOException, ExecutionException, InterruptedException {
+    public void testSubNegotiateSocketConfiguration06() throws IOException, ExecutionException, InterruptedException, TimeoutException {
         CompletableFuture<MethodSubNegotiationResults> methodSubNegotiationResultsHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = true;
@@ -292,11 +295,11 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                     newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
                 }));
-        assertNotNull(methodSubNegotiationResultsHolder.get());
+        assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS));
     }
 
     @Test
-    public void testSubNegotiateSocketConfiguration07() throws IOException, ExecutionException, InterruptedException {
+    public void testSubNegotiateSocketConfiguration07() throws IOException, ExecutionException, InterruptedException, TimeoutException {
         CompletableFuture<MethodSubNegotiationResults> methodSubNegotiationResultsHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = true;
@@ -327,11 +330,11 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                     newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
                 }));
-        assertNotNull(methodSubNegotiationResultsHolder.get());
+        assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS));
     }
 
     @Test
-    public void testSubNegotiateSocketConfiguration08() throws IOException, ExecutionException, InterruptedException {
+    public void testSubNegotiateSocketConfiguration08() throws IOException, ExecutionException, InterruptedException, TimeoutException {
         CompletableFuture<MethodSubNegotiationResults> methodSubNegotiationResultsHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = true;
@@ -361,11 +364,11 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                     newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
                 }));
-        assertNotNull(methodSubNegotiationResultsHolder.get());
+        assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS));
     }
 
     @Test(expected = MethodSubNegotiationException.class)
-    public void testSubNegotiateSocketConfigurationForMethodSubNegotiationException01() throws IOException, ExecutionException, InterruptedException {
+    public void testSubNegotiateSocketConfigurationForMethodSubNegotiationException01() throws IOException, ExecutionException, InterruptedException, TimeoutException {
         CompletableFuture<MethodSubNegotiationException> methodSubNegotiationExceptionHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = false;
@@ -401,13 +404,15 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                 newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     } catch (MethodSubNegotiationException e) {
                         methodSubNegotiationExceptionHolder.complete(e);
+                    } catch (Throwable t) {
+                        methodSubNegotiationExceptionHolder.completeExceptionally(t);
                     }
                 }));
-        throw methodSubNegotiationExceptionHolder.get();
+        throw methodSubNegotiationExceptionHolder.get(10, TimeUnit.SECONDS);
     }
 
     @Test(expected = MethodSubNegotiationException.class)
-    public void testSubNegotiateSocketConfigurationForMethodSubNegotiationException02() throws IOException, ExecutionException, InterruptedException {
+    public void testSubNegotiateSocketConfigurationForMethodSubNegotiationException02() throws IOException, ExecutionException, InterruptedException, TimeoutException {
         CompletableFuture<MethodSubNegotiationException> methodSubNegotiationExceptionHolder = new CompletableFuture<>();
         GssapiAuthMethodSubNegotiationParams clientParams = new GssapiAuthMethodSubNegotiationParams();
         clientParams.necReferenceImpl = false;
@@ -505,9 +510,11 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                 newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     } catch (MethodSubNegotiationException e) {
                         methodSubNegotiationExceptionHolder.complete(e);
+                    } catch (Throwable t) {
+                        methodSubNegotiationExceptionHolder.completeExceptionally(t);
                     }
                 }));
-        throw methodSubNegotiationExceptionHolder.get();
+        throw methodSubNegotiationExceptionHolder.get(10, TimeUnit.SECONDS);
     }
 
     @FunctionalInterface
@@ -531,6 +538,7 @@ public class GssapiAuthMethodSubNegotiatorIT {
         public void testGssapiAuthMethodSubNegotiation(
                 final Socket socket) throws IOException {
             GSSContext context = null;
+            GSSException contextDisposeException = null;
             try {
                 GSSManager manager = GSSManager.getInstance();
                 String server = GssEnvironment.SERVICE_NAME;
@@ -563,8 +571,7 @@ public class GssapiAuthMethodSubNegotiatorIT {
                             message = AuthenticationMessage.newInstanceFromServer(
                                     inStream);
                         } catch (AbortMessageException e) {
-                            throw new MethodSubNegotiationException(
-                                    Method.GSSAPI,
+                            throw new IOException(
                                     "server aborted process of context "
                                             + "establishment");
                         }
@@ -599,21 +606,27 @@ public class GssapiAuthMethodSubNegotiatorIT {
                     throw new MethodSubNegotiationException(Method.GSSAPI, e);
                 }
                 if (!protectionLevels.contains(protectionLevelSelection)) {
-                    throw new MethodSubNegotiationException(
-                            Method.GSSAPI,
+                    throw new IOException(
                             String.format(
                                     "server selected %s which is not acceptable "
                                             + "by this socket",
                                     protectionLevelSelection));
                 }
-            } catch (Throwable ignored) {
+            } catch (IOException e) {
+                throw e;
+            } catch (Throwable t) {
+                throw new IOException(t);
             } finally {
                 if (context != null) {
                     try {
                         context.dispose();
-                    } catch (GSSException ignored) {
+                    } catch (GSSException e) {
+                        contextDisposeException = e;
                     }
                 }
+            }
+            if (contextDisposeException != null) {
+                throw new IOException(contextDisposeException);
             }
         }
 

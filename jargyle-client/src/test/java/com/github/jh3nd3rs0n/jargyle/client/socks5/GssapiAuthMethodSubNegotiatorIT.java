@@ -497,6 +497,8 @@ public class GssapiAuthMethodSubNegotiatorIT {
                         }
                         outStream.write(AbortMessage.INSTANCE.toByteArray());
                         outStream.flush();
+                    } catch (IOException e) {
+                        throw e;
                     } catch (Throwable t) {
                         throw new IOException(t);
                     } finally {
@@ -595,6 +597,8 @@ public class GssapiAuthMethodSubNegotiatorIT {
                         outStream.write(ProtectionLevelNegotiationMessage.newInstance(
                                 Token.newInstance(token)).toByteArray());
                         outStream.flush();
+                    } catch (IOException e) {
+                        throw e;
                     } catch (Throwable t) {
                         throw new IOException(t);
                     } finally {
@@ -752,6 +756,8 @@ public class GssapiAuthMethodSubNegotiatorIT {
                 outStream.write(ProtectionLevelNegotiationMessage.newInstance(
                         Token.newInstance(token)).toByteArray());
                 outStream.flush();
+            } catch (IOException e) {
+                throw e;
             } catch (Throwable t) {
                 throw new IOException(t);
             } finally {

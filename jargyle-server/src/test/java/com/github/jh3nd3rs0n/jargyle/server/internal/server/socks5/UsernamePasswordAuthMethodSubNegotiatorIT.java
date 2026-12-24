@@ -108,6 +108,9 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
                     try {
                         usernamePasswordAuthMethodSubNegotiator.subNegotiate(
                                 socket, configuration);
+                        methodSubNegotiationExceptionHolder.completeExceptionally(
+                                new AssertionError(
+                                        "expected method sub-negotiation to fail"));
                     } catch (MethodSubNegotiationException e) {
                         methodSubNegotiationExceptionHolder.complete(e);
                     } catch (Throwable t) {
@@ -141,6 +144,9 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
                     try {
                         usernamePasswordAuthMethodSubNegotiator.subNegotiate(
                                 socket, configuration);
+                        methodSubNegotiationExceptionHolder.completeExceptionally(
+                                new AssertionError(
+                                        "expected method sub-negotiation to fail"));
                     } catch (MethodSubNegotiationException e) {
                         methodSubNegotiationExceptionHolder.complete(e);
                     } catch (Throwable t) {
@@ -172,6 +178,9 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
                     try {
                         usernamePasswordAuthMethodSubNegotiator.subNegotiate(
                                 socket, configuration);
+                        methodSubNegotiationExceptionHolder.completeExceptionally(
+                                new AssertionError(
+                                        "expected method sub-negotiation to fail"));
                     } catch (MethodSubNegotiationException e) {
                         methodSubNegotiationExceptionHolder.complete(e);
                     } catch (Throwable t) {

@@ -402,6 +402,9 @@ public class GssapiAuthMethodSubNegotiatorIT {
                         gssapiAuthMethodSubNegotiator.subNegotiate(
                                 socket,
                                 newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
+                        methodSubNegotiationExceptionHolder.completeExceptionally(
+                                new AssertionError(
+                                        "expected method sub-negotiation to fail"));
                     } catch (MethodSubNegotiationException e) {
                         methodSubNegotiationExceptionHolder.complete(e);
                     } catch (Throwable t) {
@@ -510,6 +513,9 @@ public class GssapiAuthMethodSubNegotiatorIT {
                         gssapiAuthMethodSubNegotiator.subNegotiate(
                                 socket,
                                 newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
+                        methodSubNegotiationExceptionHolder.completeExceptionally(
+                                new AssertionError(
+                                        "expected method sub-negotiation to fail"));
                     } catch (MethodSubNegotiationException e) {
                         methodSubNegotiationExceptionHolder.complete(e);
                     } catch (Throwable t) {

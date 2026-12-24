@@ -22,8 +22,6 @@ import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.util.Arrays;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.assertNotNull;
@@ -63,8 +61,8 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
     }
 
     @Test
-    public void testSubNegotiateSocketSocks5Client01() throws IOException, ExecutionException, InterruptedException {
-        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
+    public void testSubNegotiateSocketSocks5Client01() throws IOException {
+        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
         UsernamePasswordAuthMethodSubNegotiationParams clientParams = new UsernamePasswordAuthMethodSubNegotiationParams(
                 "Aladdin", "opensesame".toCharArray());
         UsernamePasswordAuthMethodSubNegotiationParams serverParams = new UsernamePasswordAuthMethodSubNegotiationParams(
@@ -85,15 +83,15 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
                             new UsernamePasswordAuthMethodSubNegotiator();
                     MethodEncapsulation methodEncapsulation = usernamePasswordAuthMethodSubNegotiator.subNegotiate(
                             socket, socks5ClientAgent);
-                    methodEncapsulationHolder.complete(methodEncapsulation);
+                    methodEncapsulationHolder.set(methodEncapsulation);
                 }),
                 new ServerUsernamePasswordAuthMethodSubNegotiationTester(serverParams));
         assertNotNull(methodEncapsulationHolder.get());
     }
 
     @Test
-    public void testSubNegotiateSocketSocks5Client02() throws IOException, ExecutionException, InterruptedException {
-        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
+    public void testSubNegotiateSocketSocks5Client02() throws IOException {
+        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
         UsernamePasswordAuthMethodSubNegotiationParams clientParams = new UsernamePasswordAuthMethodSubNegotiationParams(
                 "Aladdin", "opensesame".toCharArray());
         UsernamePasswordAuthMethodSubNegotiationParams serverParams = new UsernamePasswordAuthMethodSubNegotiationParams(
@@ -115,15 +113,15 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
                             new UsernamePasswordAuthMethodSubNegotiator();
                     MethodEncapsulation methodEncapsulation = usernamePasswordAuthMethodSubNegotiator.subNegotiate(
                             socket, socks5ClientAgent);
-                    methodEncapsulationHolder.complete(methodEncapsulation);
+                    methodEncapsulationHolder.set(methodEncapsulation);
                 }),
                 new ServerUsernamePasswordAuthMethodSubNegotiationTester(serverParams));
         assertNotNull(methodEncapsulationHolder.get());
     }
 
     @Test
-    public void testSubNegotiateSocketSocks5Client03() throws IOException, ExecutionException, InterruptedException {
-        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
+    public void testSubNegotiateSocketSocks5Client03() throws IOException {
+        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
         UsernamePasswordAuthMethodSubNegotiationParams clientParams = new UsernamePasswordAuthMethodSubNegotiationParams(
                 "Aladdin", "opensesame".toCharArray());
         UsernamePasswordAuthMethodSubNegotiationParams serverParams = new UsernamePasswordAuthMethodSubNegotiationParams(
@@ -145,15 +143,15 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
                             new UsernamePasswordAuthMethodSubNegotiator();
                     MethodEncapsulation methodEncapsulation = usernamePasswordAuthMethodSubNegotiator.subNegotiate(
                             socket, socks5ClientAgent);
-                    methodEncapsulationHolder.complete(methodEncapsulation);
+                    methodEncapsulationHolder.set(methodEncapsulation);
                 }),
                 new ServerUsernamePasswordAuthMethodSubNegotiationTester(serverParams));
         assertNotNull(methodEncapsulationHolder.get());
     }
 
     @Test(expected = MethodSubNegotiationException.class)
-    public void testSubNegotiateSocketSocks5ClientForMethodSubNegotiationException01() throws IOException, ExecutionException, InterruptedException {
-        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
+    public void testSubNegotiateSocketSocks5ClientForMethodSubNegotiationException01() throws IOException {
+        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
         UsernamePasswordAuthMethodSubNegotiationParams clientParams = new UsernamePasswordAuthMethodSubNegotiationParams(
                 "Jafar", "opensesame".toCharArray());
         UsernamePasswordAuthMethodSubNegotiationParams serverParams = new UsernamePasswordAuthMethodSubNegotiationParams(
@@ -174,15 +172,15 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
                             new UsernamePasswordAuthMethodSubNegotiator();
                     MethodEncapsulation methodEncapsulation = usernamePasswordAuthMethodSubNegotiator.subNegotiate(
                             socket, socks5ClientAgent);
-                    methodEncapsulationHolder.complete(methodEncapsulation);
+                    methodEncapsulationHolder.set(methodEncapsulation);
                 }),
                 new ServerUsernamePasswordAuthMethodSubNegotiationTester(serverParams));
         assertNotNull(methodEncapsulationHolder.get());
     }
 
     @Test(expected = MethodSubNegotiationException.class)
-    public void testSubNegotiateSocketSocks5ClientForMethodSubNegotiationException02() throws IOException, ExecutionException, InterruptedException {
-        CompletableFuture<MethodEncapsulation> methodEncapsulationHolder = new CompletableFuture<>();
+    public void testSubNegotiateSocketSocks5ClientForMethodSubNegotiationException02() throws IOException {
+        Holder<MethodEncapsulation> methodEncapsulationHolder = new Holder<>();
         UsernamePasswordAuthMethodSubNegotiationParams clientParams = new UsernamePasswordAuthMethodSubNegotiationParams(
                 "Aladdin", "opensesame".toCharArray());
         testClientServerUsernamePasswordAuthMethodSubNegotiation(
@@ -201,7 +199,7 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
                             new UsernamePasswordAuthMethodSubNegotiator();
                     MethodEncapsulation methodEncapsulation = usernamePasswordAuthMethodSubNegotiator.subNegotiate(
                             socket, socks5ClientAgent);
-                    methodEncapsulationHolder.complete(methodEncapsulation);
+                    methodEncapsulationHolder.set(methodEncapsulation);
                 }),
                 (Socket::shutdownOutput));
         assertNotNull(methodEncapsulationHolder.get());

@@ -8,7 +8,6 @@ import com.github.jh3nd3rs0n.jargyle.server.Settings;
 import com.github.jh3nd3rs0n.jargyle.server.Socks5SettingSpecConstants;
 import com.github.jh3nd3rs0n.jargyle.server.socks5.userpassauthmethod.UserRepositorySpecConstants;
 import com.github.jh3nd3rs0n.jargyle.test.help.net.Server;
-import com.github.jh3nd3rs0n.jargyle.test.help.thread.ThreadHelper;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.Timeout;
@@ -35,8 +34,9 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
 
     private static void testClientServerUsernamePasswordAuthMethodSubNegotiation(
             final UsernamePasswordAuthMethodSubNegotiationTester clientUsernamePasswordAuthMethodSubNegotiationTester,
-            final UsernamePasswordAuthMethodSubNegotiationTester serverUsernamePasswordAuthMethodSubNegotiationTester)
-            throws IOException {
+            final UsernamePasswordAuthMethodSubNegotiationTester serverUsernamePasswordAuthMethodSubNegotiationTester,
+            final UsernamePasswordAuthMethodSubNegotiationResultsTester usernamePasswordAuthMethodSubNegotiationResultsTester)
+            throws IOException, ExecutionException, InterruptedException, TimeoutException {
         Server server = new Server(
                 new Server.DefaultServerSocketFactory(),
                 0,
@@ -49,7 +49,7 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
             socket = new Socket(serverInetAddress, serverPort);
             clientUsernamePasswordAuthMethodSubNegotiationTester.testUsernamePasswordAuthMethodSubNegotiation(
                     socket);
-            ThreadHelper.interruptibleSleepForThreeSeconds();
+            usernamePasswordAuthMethodSubNegotiationResultsTester.testUsernamePasswordAuthMethodSubNegotiationResults();
         } finally {
             if (socket != null) {
                 socket.close();
@@ -82,8 +82,8 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
                     MethodSubNegotiationResults methodSubNegotiationResults = usernamePasswordAuthMethodSubNegotiator.subNegotiate(
                             socket, configuration);
                     methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
-                }));
-        assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS));
+                }),
+                () -> assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS)));
     }
 
     @Test(expected = MethodSubNegotiationException.class)
@@ -113,8 +113,10 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
                     } catch (Throwable t) {
                         methodSubNegotiationExceptionHolder.completeExceptionally(t);
                     }
-                }));
-        throw methodSubNegotiationExceptionHolder.get(10, TimeUnit.SECONDS);
+                }),
+                () -> {
+                    throw methodSubNegotiationExceptionHolder.get(10, TimeUnit.SECONDS);
+                });
     }
 
     @Test(expected = MethodSubNegotiationException.class)
@@ -144,8 +146,10 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
                     } catch (Throwable t) {
                         methodSubNegotiationExceptionHolder.completeExceptionally(t);
                     }
-                }));
-        throw methodSubNegotiationExceptionHolder.get(10, TimeUnit.SECONDS);
+                }),
+                () -> {
+                    throw methodSubNegotiationExceptionHolder.get(10, TimeUnit.SECONDS);
+                });
     }
 
     @Test(expected = MethodSubNegotiationException.class)
@@ -173,8 +177,17 @@ public class UsernamePasswordAuthMethodSubNegotiatorIT {
                     } catch (Throwable t) {
                         methodSubNegotiationExceptionHolder.completeExceptionally(t);
                     }
-                }));
-        throw methodSubNegotiationExceptionHolder.get(10, TimeUnit.SECONDS);
+                }),
+                () -> {
+                    throw methodSubNegotiationExceptionHolder.get(10, TimeUnit.SECONDS);
+                });
+    }
+
+    @FunctionalInterface
+    private interface UsernamePasswordAuthMethodSubNegotiationResultsTester {
+
+        void testUsernamePasswordAuthMethodSubNegotiationResults() throws IOException, ExecutionException, InterruptedException, TimeoutException;
+
     }
 
     @FunctionalInterface

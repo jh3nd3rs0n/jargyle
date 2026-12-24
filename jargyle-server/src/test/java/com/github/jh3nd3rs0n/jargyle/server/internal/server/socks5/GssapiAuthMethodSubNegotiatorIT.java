@@ -9,7 +9,6 @@ import com.github.jh3nd3rs0n.jargyle.server.GssEnvironment;
 import com.github.jh3nd3rs0n.jargyle.server.Settings;
 import com.github.jh3nd3rs0n.jargyle.server.Socks5SettingSpecConstants;
 import com.github.jh3nd3rs0n.jargyle.test.help.net.Server;
-import com.github.jh3nd3rs0n.jargyle.test.help.thread.ThreadHelper;
 import org.ietf.jgss.*;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -64,8 +63,9 @@ public class GssapiAuthMethodSubNegotiatorIT {
 
     private static void testClientServerGssapiAuthMethodSubNegotiation(
             final GssapiAuthMethodSubNegotiationTester clientGssapiAuthMethodSubNegotiationTester,
-            final GssapiAuthMethodSubNegotiationTester serverGssapiAuthMethodSubNegotiationTester)
-            throws IOException {
+            final GssapiAuthMethodSubNegotiationTester serverGssapiAuthMethodSubNegotiationTester,
+            final GssapiAuthMethodSubNegotiationResultsTester gssapiAuthMethodSubNegotiationResultsTester)
+            throws IOException, ExecutionException, InterruptedException, TimeoutException {
         Server server = new Server(
                 new Server.DefaultServerSocketFactory(),
                 0,
@@ -78,7 +78,7 @@ public class GssapiAuthMethodSubNegotiatorIT {
             socket = new Socket(serverInetAddress, serverPort);
             clientGssapiAuthMethodSubNegotiationTester.testGssapiAuthMethodSubNegotiation(
                     socket);
-            ThreadHelper.interruptibleSleepForThreeSeconds();
+            gssapiAuthMethodSubNegotiationResultsTester.testGssapiAuthMethodSubNegotiationResults();
         } finally {
             if (socket != null) {
                 socket.close();
@@ -120,8 +120,8 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                     socket,
                                     newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
-                }));
-        assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS));
+                }),
+                () -> assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS)));
     }
 
     @Test
@@ -155,8 +155,8 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                     socket,
                                     newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
-                }));
-        assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS));
+                }),
+                () -> assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS)));
     }
 
     @Test
@@ -190,8 +190,8 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                     socket,
                                     newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
-                }));
-        assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS));
+                }),
+                () -> assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS)));
     }
 
     @Test
@@ -224,8 +224,8 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                     socket,
                                     newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
-                }));
-        assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS));
+                }),
+                () -> assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS)));
     }
 
     @Test
@@ -259,8 +259,8 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                     socket,
                                     newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
-                }));
-        assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS));
+                }),
+                () -> assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS)));
     }
 
     @Test
@@ -294,8 +294,8 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                     socket,
                                     newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
-                }));
-        assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS));
+                }),
+                () -> assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS)));
     }
 
     @Test
@@ -329,8 +329,8 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                     socket,
                                     newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
-                }));
-        assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS));
+                }),
+                () -> assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS)));
     }
 
     @Test
@@ -363,8 +363,8 @@ public class GssapiAuthMethodSubNegotiatorIT {
                                     socket,
                                     newConfigurationUsingSocks5GssapiAuthMethod(serverParams));
                     methodSubNegotiationResultsHolder.complete(methodSubNegotiationResults);
-                }));
-        assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS));
+                }),
+                () -> assertNotNull(methodSubNegotiationResultsHolder.get(10, TimeUnit.SECONDS)));
     }
 
     @Test(expected = MethodSubNegotiationException.class)
@@ -407,8 +407,10 @@ public class GssapiAuthMethodSubNegotiatorIT {
                     } catch (Throwable t) {
                         methodSubNegotiationExceptionHolder.completeExceptionally(t);
                     }
-                }));
-        throw methodSubNegotiationExceptionHolder.get(10, TimeUnit.SECONDS);
+                }),
+                () -> {
+                    throw methodSubNegotiationExceptionHolder.get(10, TimeUnit.SECONDS);
+                });
     }
 
     @Test(expected = MethodSubNegotiationException.class)
@@ -513,8 +515,17 @@ public class GssapiAuthMethodSubNegotiatorIT {
                     } catch (Throwable t) {
                         methodSubNegotiationExceptionHolder.completeExceptionally(t);
                     }
-                }));
-        throw methodSubNegotiationExceptionHolder.get(10, TimeUnit.SECONDS);
+                }),
+                () -> {
+                    throw methodSubNegotiationExceptionHolder.get(10, TimeUnit.SECONDS);
+                });
+    }
+
+    @FunctionalInterface
+    private interface GssapiAuthMethodSubNegotiationResultsTester {
+
+        void testGssapiAuthMethodSubNegotiationResults() throws IOException, ExecutionException, InterruptedException, TimeoutException;
+
     }
 
     @FunctionalInterface

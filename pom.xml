@@ -49,6 +49,7 @@
 		<sonar.coverage.jacoco.xmlReportPaths>
 			target/site/jacoco/jacoco.xml,target/site/jacoco-it/jacoco.xml,target/site/jacoco-aggregate/jacoco.xml,${project.basedir}/../jargyle-report-aggregate/target/site/jacoco-aggregate/jacoco.xml
 		</sonar.coverage.jacoco.xmlReportPaths>
+		<sonar.skip>true</sonar.skip>
 		<distributionName>${project.artifactId}-${project.version}</distributionName>
 	</properties>
 	<distributionManagement>

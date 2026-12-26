@@ -14,6 +14,7 @@
 	<properties>
 		<docsDirectory>${project.basedir}${file.separator}..${file.separator}docs</docsDirectory>
 		<loggingConfigFile>${project.basedir}${file.separator}..${file.separator}logging.properties</loggingConfigFile>
+		<sonar.skip>false</sonar.skip>
 	</properties>
 	<dependencies>
 		<dependency>
